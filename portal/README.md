@@ -1,0 +1,19 @@
+# BioGenivo Institute pilot
+
+This branch is a staged integration. Empty configuration closes registration. Keep the demo's browser records separate from enrolment. Approved participation covers sequential submissions, not access to the public practice materials. The portal records nine written responses and a final report. It reuses the public practice exam, so treat it as an open-book pilot. A staff member must check all ten submissions before issuing a certificate of completion. No accreditation is implied.
+
+## Staging
+
+1. Use a dedicated Supabase test project with email authentication. Apply supabase/migrations/202612240001_institute.sql as the database owner. Keep bg_school outside the exposed schemas. Run tests/permissions.sql in the SQL editor on disposable staging only. Check assertions, rollback and security advisories before launch.
+2. Enable signup and use an email code in both the sign-up confirmation and magic-link templates with the Supabase template variable `{{ .Token }}`. For learners outside the project team, configure a verified sender and SMTP. Configure abuse protection and limits. Do not use real learner data during testing.
+3. Set portal/config.js to the project origin and its sb_publishable_ key only. Never add a secret, database password, personal access token or service key. Serve over HTTPS. Use an isolated staging origin before production. Browser tokens are in memory. Reloading requires another code.
+4. Sign in as the designated reviewer. In the SQL editor confirm the account's email and UUID from auth.users. A project owner can then run `insert into bg_school.staff(id) values ('REVIEWER-UUID');` with the verified UUID. No website user can assign staff privileges.
+5. Run `node tests/portal.cjs` from the repository root. Test real mail delivery, declined and suspended accounts, approval, saves across devices, module order, returns for revision, certificate issuance, anonymous lookup and revocation with separate test accounts. Review data retention, eligibility criteria, privacy, backups and staff access before onboarding students.
+
+## Staff workflow
+
+Review the Liberia declaration and county or diaspora connection. Use an agreed independent eligibility check before approval. The form cannot verify nationality. Avoid collecting identity documents through email. Use Administration to approve or decline, review coursework, request a revised report, issue or revoke. Suspension stops coursework. Revocation separately invalidates the public credential. A printed certificate includes a verification link. No public list of students is available.
+
+## Limitations
+
+Submitted responses for Modules 1–9 are frozen. The revision workflow reopens the final report. Reports are saved when the learner explicitly saves or submits. Older demo certificates and marks do not transfer. Pilot exams permit retries. No formal identity checks, proctoring or automated scientific review are implemented.
