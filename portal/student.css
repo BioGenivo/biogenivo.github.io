@@ -81,3 +81,99 @@
 .student form>small{display:block;margin:0 0 16px}
 .student select{max-width:100%}
 @media(max-width:520px){.student nav{flex-wrap:wrap;gap:0}.student nav button{font-size:13px;padding:4px}.access form{margin-top:12px}}
+
+/* Institute landing and teaching workspace */
+.student main:has(.welcome){width:100%;margin:0}
+.student header{padding-inline:max(5vw,(100% - 1160px)/2)}
+.student nav button[data-cmd=home]:last-child{background:#183d3b;color:white;padding-inline:20px}
+.hero{background:#103736;display:grid;grid-template-columns:49% 51%;align-items:center;padding:30px max(5vw,(100% - 1160px)/2);overflow:hidden}
+.heroText{z-index:1;padding:22px 0}
+.hero .kicker{color:#b4dfd5}
+.hero h1{color:white;font:normal clamp(38px,4.9vw,67px)/1.05 Georgia,serif;letter-spacing:-.046em;margin:20px 0}
+.hero em{color:#a6dfd1}
+.hero p{color:#e1efea;max-width:465px;font-size:1.08rem;line-height:1.6}
+.hero .actions{margin-top:24px}
+.hero button{padding:12px 21px;background:#f2fcf7;color:#123936;border:1px solid #f2fcf7;font-weight:600}
+.hero button+button{background:transparent;border-color:#85aba6;color:white}
+.labart{display:block;width:100%;mask-image:linear-gradient(90deg,transparent,#000 13%,#000 93%,transparent),linear-gradient(transparent,#000 10%,#000 87%,transparent);mask-composite:intersect}
+.hero .labart{width:115%;margin-left:-7%}
+.pathway{width:min(90%,1160px);margin:38px auto}
+.pathway h2{font-size:clamp(24px,3vw,35px);margin:8px 0}
+.pathway p{color:#48605e;margin:0}
+.pathcards{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 14px;gap:16px}
+.pathcards>div{background:white;padding:22px;border:1px solid #d8e5df;border-radius:12px}
+.pathcards h3{margin:10px 0 5px}
+.pathcards svg{fill:none;stroke:#2d6d65;stroke-width:1.45;stroke-linejoin:round;stroke-linecap:round;width:30px}
+.pathway button{background:none;color:#183d3b;border:none;padding:0;font-weight:600}
+.intro{background:#103736;justify-content:center;gap:24px}
+.intro .labart{width:115%;margin-left:-7%}
+.student main:has(#lesson){width:min(94%,1120px)}
+.student main:has(#lesson)>.course{display:grid;grid-template-columns:3fr 2fr;column-gap:28px;align-items:center;padding:19px 26px;background:radial-gradient(ellipse at 100% 0,#326960,transparent 62%),#183d3b}
+main:has(#lesson)>.course h2,main:has(#lesson)>.course p{margin:0}
+main:has(#lesson)>.course h2{font-size:1.22rem}
+main:has(#lesson)>.course p{font-size:.94rem}
+main:has(#lesson)>.course progress{grid-column:2;grid-row:2}
+main:has(#lesson)>.outline{padding:12px 20px}
+#lesson{scroll-margin-top:12px}
+#lesson .notebook-layout{display:grid;grid-template-columns:minmax(235px,27%) minmax(0,1fr);gap:22px;align-items:start}
+#lesson .notebook-layout>details{padding:16px;margin-top:18px;position:sticky;top:12px;max-height:94vh;overflow:auto}
+#lesson aside button{display:flex;text-align:left;align-items:baseline;gap:10px;font-size:.9rem;margin:1px 0;background:white;color:#395652;border:none;padding:10px;width:100%}
+#lesson aside span{font:12px monospace;color:#547872}
+#lesson aside button[aria-current=step]{background:#e2f1eb;color:#163b38;font-weight:650}
+#lesson .turn{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+#lesson .turn button:not(.alt){margin-left:auto}
+#lesson .concept{background-color:#edf6f3;background-image:radial-gradient(#cadfd988 .8px,transparent .8px);background-size:14px 14px;padding:22px;border-radius:12px;margin:20px 0 0}
+#lesson .concept svg{display:block;width:min(100%,495px);margin:auto;font-family:system-ui,sans-serif}
+#lesson .concept h3{margin:8px 0 14px;font-size:clamp(18px,2vw,24px)}
+#lesson .concept details{margin:12px 0 0;padding:12px 16px}
+#lesson .concept summary{margin:0}
+#lesson .notebook-cell{margin:0;padding:0;border:none;line-height:1.7}
+#lesson .notebook-cell>h3:first-child{font-size:1.45rem;margin-top:0}
+#lesson .notebook-header h2{margin:6px 0}
+#lesson .notebook-header p{margin:8px 0}
+#lesson .notebook-paper:focus{outline:none}
+#lesson .notebook-cell>pre{background:#eef4f2;padding:16px;border-radius:8px;white-space:pre;overflow:auto}
+#lesson .notebook-cell>h4{color:#215c53}
+#lesson .notebook-header>.notice{font-size:.87rem}
+#lessonEnd button{margin-right:8px}
+@media(max-width:899px){
+#lesson .notebook-layout{display:block}
+#lesson .notebook-layout>details{position:static;margin-bottom:8px;max-height:none}
+#lesson .notebook-paper{margin-top:10px}
+.hero{grid-template-columns:53% 47%;padding:18px 4vw}
+.hero p{font-size:.96rem}
+.pathcards>div{padding:16px}
+}
+@media(max-width:680px){
+.student header{padding:9px 4%}
+.student header:has([data-cmd=catalogue]:first-child) img{width:122px}
+.student header:has([data-cmd=catalogue]:first-child) nav{width:auto;flex:1;justify-content:flex-end}
+.student nav button[data-cmd=home]:last-child{padding-inline:10px}
+.hero{display:flex;flex-direction:column;padding:26px 6% 0}
+.heroText{padding:0}
+.hero h1{font-size:clamp(32px,9vw,50px);margin:12px 0}
+.hero p{margin:8px 0}
+.hero .labart{width:min(100%,330px);margin:0}
+.hero .actions{margin-top:12px;flex-wrap:nowrap}
+.hero .actions button{padding:10px 8px;font-size:.92rem}
+.pathway{margin-top:24px}
+.pathcards{grid-template-columns:1fr;gap:8px}
+.pathcards>div{padding-left:62px;position:relative}
+.pathcards svg{position:absolute;left:16px;top:18px}
+.pathcards h3{margin:0 0 4px}
+.intro .labart{display:none}
+.student main:has(#lesson)>.course{display:block;padding:16px}
+main:has(#lesson)>.course progress{margin:8px 0}
+#lesson .concept{margin-top:12px;padding:14px 10px}
+#lesson .turn button{font-size:.9rem;padding:8px}
+}
+#lesson aside button span{flex:none}
+#lesson .concept+details{margin-top:12px}
+#lesson .concept{margin-bottom:16px}
+#lesson .notebook-paper [hidden]{display:none!important}
+@media(max-width:420px){
+.student header:has([data-cmd=catalogue]:first-child) img{width:108px}
+.student header:has([data-cmd=catalogue]:first-child) nav{flex-wrap:nowrap}
+.student header:has([data-cmd=catalogue]:first-child) button{padding-inline:6px}
+.pathway>p{font-size:.93rem}
+}

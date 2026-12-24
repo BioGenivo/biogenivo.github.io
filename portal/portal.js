@@ -18,12 +18,8 @@ const prompts=[
 const moduleTitles=['Introduction to Bioinformatics','Molecular Biology and Genomics','Python for Life Sciences','Biological Databases','DNA and Protein Analysis','Alignment and BLAST','Next-Generation Sequencing','Transcriptomics','Applications in Liberia','Final Project and Assessment'];
 
 function studentEntry(heading,content){
- const strands=Array.from({length:32},(_,i)=>{
-   const x=6+i*10,y=41*Math.sin(i*.29),z=2*Math.cos(i*.29);
-   return '<line x1="'+x+'" x2="'+x+'" y1="'+(50+y)+'" y2="'+(50-y)+'" stroke="#67948d"/><circle cx="'+x+'" cy="'+(50+y)+'" r="'+(3+z)+'" fill="#daeee9"/><circle cx="'+x+'" cy="'+(50-y)+'" r="'+(3-z)+'" fill="#86bdb2"/>';
- }).join('');
  view(heading,'');
- $('main').innerHTML='<div class="intro"><div><span class="kicker">Liberia · Student portal</span><h2>'+title+'</h2><p>10 notebook modules · Self-paced</p></div><svg viewBox="0 0 322 100" aria-hidden="true">'+strands+'</svg></div><div class="access"><h1>'+heading+'</h1>'+content+'</div>';
+ $('main').innerHTML='<div class="intro"><div><span class="kicker">Liberia · Student portal</span><h2>'+title+'</h2><p>10 notebook modules · Self-paced</p></div>'+(typeof laptop==='string'?laptop:'')+'</div><div class="access"><h1>'+heading+'</h1>'+content+'</div>';
 }
 let jwt='',email='',profile=null,busy=false,refreshToken='';
 const btn=(cmd,label,id='')=>'<button type="button" data-cmd="'+cmd+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';
@@ -32,7 +28,7 @@ function view(heading,body){
  $('nav').innerHTML=(jwt?btn('home','My learning')+(profile?.admin?btn('queue','Administration'):''):'')+btn('verify','Verify certificate')+(jwt?btn('logout','Sign out'):btn('home','Sign in'));
  if(!jwt&&!staffPage&&heading!=='Verify a certificate')$('nav').innerHTML=btn('verify','Verify certificate');
  if(!staffPage&&jwt&&profile?.student)$('nav').innerHTML=btn('profile','My profile')+$('nav').innerHTML;
- if(!staffPage&&!jwt&&ready)$('nav').innerHTML=btn('catalogue','Courses')+$('nav').innerHTML;
+ if(!staffPage&&!jwt&&ready)$('nav').innerHTML=btn('landing','Home')+btn('catalogue','Courses')+$('nav').innerHTML;
  if(staffPage)$('nav').innerHTML=jwt?btn('home','Dashboard')+btn('logout','Sign out'):'';
  $('main').innerHTML='<h1>'+esc(heading)+'</h1>'+body;
  $('notice').textContent='';
@@ -135,6 +131,12 @@ async function queue(){
 }
 async function action(cmd,id,fd){
  if(['home','logout','verify','queue','read','profile'].includes(cmd)&&!staffPage&&profile?.student&&$('work')?.value!==undefined&&$('work').value.trim()!==(profile.student.responses[profile.student.completed+1]||'').trim()&&!confirm('Leave without saving your response?'))return;
+ if(cmd==='landing'&&!jwt)return landing();
+ if(cmd==='preview'&&!jwt){
+   view('Try a lesson','<p>Module 1 preview · Sign in to save assessed work.</p><div id="lesson"></div><section id="lessonEnd"><h2>Ready to save your progress?</h2>'+btn('signup','Sign up')+btn('home','Student sign in')+'</section>');
+   $('nav').innerHTML=btn('landing','Back to Institute')+btn('home','Sign in');
+   return drawLesson(1);
+ }
  if(cmd==='signup'||cmd==='recover')return startEmail(cmd);
  if(cmd==='passwordLogin'){
    email=fd.get('email').trim();
@@ -250,5 +252,6 @@ if(window.addEventListener)window.addEventListener('pagehide',reset);
 login();
 if(!staffPage&&ready){
  if(location.hash==='#verify'||location.hash.startsWith('#verify/')){action('verify');if(location.hash.length>8)handle('lookup',location.hash.slice(8))}
- if(location.hash==='#catalogue')catalogueView();
+ else if(location.hash==='#catalogue')catalogueView();
+ else if(typeof landing==='function')landing();
 }

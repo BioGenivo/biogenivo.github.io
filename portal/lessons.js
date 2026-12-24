@@ -14,11 +14,6 @@ function drawLesson(m){
  template.innerHTML=lessons[m-1]()
    .replace(/onclick="jumpNotebook\('([\w-]+)'\);return false;?"/g,'data-jump="$1"')
    .replace(/ (?:onclick|onsubmit|style)="[^"]*"/g,'');
- for(const e of template.content.querySelectorAll('[data-jump]')){
-   const target=e.dataset.jump;
-   e.href='#'+target;
-   e.addEventListener('click',ev=>{ev.preventDefault();$(target)?.scrollIntoView()});
- }
  host.replaceChildren(template.content);
  for(const a of host.querySelectorAll('a[href^="https:"]')){a.target='_blank';a.rel='noopener noreferrer'}
  const aside=host.querySelector('aside');
@@ -35,4 +30,5 @@ function drawLesson(m){
    $('nb-output').textContent=/^[ACGT]+$/.test(bases)?'Sequence length: '+bases.length+' bp · G/C bases: '+count+' · GC content: '+(100*count/bases.length).toFixed(1)+'%':'Use only A, C, G and T.';
  });
  mountNotebook(m-1);
+ lessonSteps(host,m);
 }

@@ -57,6 +57,13 @@ with sync_playwright() as pw:
    p.get_by_text(t,exact=False).first.wait_for()
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),t
   def click(t):p.get_by_role('button',name=t,exact=True).click()
+  check('Learn bioinformatics')
+  assert p.locator('.labart').evaluate('img=>img.naturalWidth')>0
+  click('Try a lesson')
+  click('Start lesson →')
+  p.locator('#nb-section-1').wait_for()
+  click('Back to Institute')
+  click('Sign in')
   check('Student sign in')
   click('Courses')
   check('Course catalogue')
@@ -119,11 +126,21 @@ with sync_playwright() as pw:
    check('Module '+str(m)+' of 10')
    assert p.locator('#lesson .notebook-paper').count()==1 and p.locator('.py-editor').count()>0
    assert 'demo certificate' not in p.inner_text('body').lower()
+   assert p.locator('.concept svg').is_visible()
+   p.locator('.concept summary').click()
+   assert p.locator('.concept p').is_visible()
+   total=p.locator('aside [data-step]').count()
+   for step in range(1,total):
+    p.locator('.turn button:not(.alt)').click()
+    assert p.locator('.notebook-cell:visible').count()==1
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,m,step)
    if m==1:
+    if width<900:p.locator('#lesson summary').first.click()
+    p.locator('aside [data-step="4"]').click()
     p.locator('.nb-browser-exercise button').click()
     check('66.7%')
-    p.locator('#lesson summary').first.click()
-    p.locator('#lesson aside a').first.click()
+    if width<900:p.locator('#lesson summary').first.click()
+    p.locator('aside [data-step="0"]').click()
     p.screenshot(path='/tmp/notebook'+str(width)+'.png')
    if 1<m<10:
     for q in range(5):p.locator('#lesson [name=q'+str(q)+']').first.check()
