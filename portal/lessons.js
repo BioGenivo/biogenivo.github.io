@@ -6,13 +6,13 @@ function createPythonWorker(){
 }
 function catalogueView(){
  view('Course catalogue',`<section class="enrol">
- <div class="pitch"><div><span class="eyebrow">Free first cohort · 4 weeks · 10 modules</span><h2>${title}</h2>
+ <div class="pitch"><div><span class="eyebrow">Full tuition scholarship · 4 weeks · 10 modules</span><h2>${title}</h2>
  <p>Use Python to explore plant data, read DNA records and write a short research report. Practise in your browser, one notebook at a time.</p>
  </div><div class="cover cover1" role="img" aria-label="Laptop showing a biological dataset"></div></div>
  <p><strong>For Liberians at home and abroad.</strong> There is no application limit. Study at your own pace over four weeks or finish earlier.</p>
  <div class="actions">${btn('signup','Apply for the course')}${btn('preview','Try a lesson')}${btn('home','Sign in')}</div>
  <h3>How to enrol</h3>
- <p>No payment or university affiliation is required. Verify your email, set a password and tell us about your background. Staff review each application. Sign in again to check your status.</p>
+ <p>A full scholarship covers tuition for everyone accepted into the first cohort. No university affiliation is required. Verify your email, set a password and tell us about your background. Staff review each application. Sign in again to check your status.</p>
  <details><summary>Explore the 10 modules</summary><ol>${moduleTitles.map((n,i)=>'<li><strong>'+esc(n)+'</strong><br>'+esc(desc[i])+'</li>').join('')}</ol></details>
  <details><summary>Suggested four-week plan</summary><p>Move on as soon as you finish each module. You can submit your project early.</p><ol><li>Week 1 · Modules 1–3<br>Learn the basics of genomics and Python.</li><li>Week 2 · Modules 4–6<br>Explore biological databases and compare sequences.</li><li>Week 3 · Modules 7–9<br>Interpret sequencing data and connect plant records.</li><li>Week 4 · Module 10<br>Complete the assessment and submit your report.</li></ol></details>
  <details><summary>How to earn a certificate</summary><p>Complete nine written responses, score at least 9 out of 12 on the open-book assessment and submit your final report. Staff review your work before issuing a BioGenivo Institute certificate of completion. It carries no academic credit.</p></details>

@@ -21,7 +21,7 @@ function landing(){
  $('main').innerHTML=`<div class="gate">
  <div class="gateleft"><div class="gatebox">
  <h1><img src="../assets/institute.svg" alt="BioGenivo Institute"></h1>
- <p>Learn bioinformatics with hands-on Python notebooks and real-world questions from Liberia.</p><strong>Free first cohort · 4 weeks · Self-paced</strong>
+ <p>Learn bioinformatics with hands-on Python notebooks and real-world questions from Liberia.</p><strong>Full tuition scholarship · 4 weeks · Self-paced</strong>
  ${btn('home','Sign in with email')}${btn('preview','Try a lesson')}
  <div>New to BioGenivo? ${btn('signup','Sign up')}</div></div>
  <div class="gatefoot">${btn('catalogue','Courses')} · ${btn('verify','Verify certificate')}<br>Student access for Liberians at home and abroad</div></div>

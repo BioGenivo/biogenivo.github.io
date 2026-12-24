@@ -68,7 +68,7 @@ with sync_playwright() as pw:
   check('Student sign in')
   click('Courses')
   check('Course catalogue')
-  check('Free first cohort')
+  check('Full tuition scholarship')
   check('no application limit')
   check('finish earlier')
   p.locator('.enrol summary').first.click()

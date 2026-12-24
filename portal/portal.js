@@ -19,7 +19,7 @@ const moduleTitles=['Introduction to Bioinformatics','Molecular Biology and Geno
 
 function studentEntry(heading,content){
  view(heading,'');
- $('main').innerHTML='<div class="intro"><div><span class="kicker">Liberia · Student portal</span><h2>'+title+'</h2><p>Free first cohort · 4 weeks · Self-paced</p></div>'+(typeof laptop==='string'?laptop:'')+'</div><div class="access"><h1>'+heading+'</h1>'+content+'</div>';
+ $('main').innerHTML='<div class="intro"><div><span class="kicker">Liberia · Student portal</span><h2>'+title+'</h2><p>Full tuition scholarship · 4 weeks · Self-paced</p></div>'+(typeof laptop==='string'?laptop:'')+'</div><div class="access"><h1>'+heading+'</h1>'+content+'</div>';
 }
 let jwt='',email='',profile=null,busy=false,refreshToken='';
 const btn=(cmd,label,id='')=>'<button type="button" data-cmd="'+cmd+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';
@@ -86,7 +86,7 @@ function education(s={}){
 }
 function application(){
  const counties=['Bomi','Bong','Gbarpolu','Grand Bassa','Grand Cape Mount','Grand Gedeh','Grand Kru','Lofa','Margibi','Maryland','Montserrado','Nimba','River Cess','River Gee','Sinoe','Liberian diaspora'];
- view('Apply for enrolment','<p>Signed in as '+esc(email)+'. The first cohort is free. There is no application limit. Staff review your application before you can begin. You can finish the four-week course early.</p>'+form('apply','<fieldset><legend>About you</legend><label>Full name for your certificate<input name="name" autocomplete="name" required minlength="2" maxlength="80"></label>'+choices('connection','County in Liberia or diaspora',counties)+'</fieldset>'+education()+'<label class="reveal"><input type="checkbox" required name="liberian"> I confirm I am Liberian.</label><p>Staff can review your email, scores and submissions. Anyone with your certificate ID can check its status, date and initials. For corrections or deletion, contact biogenivo@gmail.com.</p>','Request enrolment'));
+ view('Apply for enrolment','<p>Signed in as '+esc(email)+'. All accepted students in the first cohort receive a full tuition scholarship. There is no application limit. Staff review your application before you can begin. You can finish the four-week course early.</p>'+form('apply','<fieldset><legend>About you</legend><label>Full name for your certificate<input name="name" autocomplete="name" required minlength="2" maxlength="80"></label>'+choices('connection','County in Liberia or diaspora',counties)+'</fieldset>'+education()+'<label class="reveal"><input type="checkbox" required name="liberian"> I confirm I am Liberian.</label><p>Staff can review your email, scores and submissions. Anyone with your certificate ID can check its status, date and initials. For corrections or deletion, contact biogenivo@gmail.com.</p>','Request enrolment'));
 }
 
 function login(){
