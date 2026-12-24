@@ -1,3 +1,2 @@
-// Supply a dedicated Supabase project URL and public publishable key only.
-const projectURL='';
-const publishableKey='';
+const projectURL='https://byghpwrqqhimadzcorco.supabase.co';
+const publishableKey='sb_publishable_yzZD33viI5MzuaEqkw6Mvg_k3y8NREs';

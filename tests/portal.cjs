@@ -9,7 +9,7 @@ const ctx=vm.createContext({document:{getElementById:key=>el[key],addEventListen
 const run=src=>vm.runInContext(src,ctx);
 const code=read('portal/portal.js');
 const disabled=vm.createContext({document:ctx.document,location:ctx.location,window:ctx.window});
-vm.runInContext(read('portal/config.js')+code,disabled);
+vm.runInContext("const projectURL='',publishableKey='';"+code,disabled);
 assert.match(el.main.innerHTML,/Registration is closed/);
 run("const projectURL='https://example.supabase.co',publishableKey='sb_publishable_test';"+read('portal/exam.js')+code);
 const student={full_name:'<Student>',status:'approved',completed:0,best:null,responses:{}};

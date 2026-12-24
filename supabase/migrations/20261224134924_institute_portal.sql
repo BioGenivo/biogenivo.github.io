@@ -1,4 +1,7 @@
 begin;
+create schema bg_rpc;
+revoke all on schema bg_rpc from public;
+grant usage on schema bg_rpc to anon,authenticated;
 create schema bg_school;
 revoke all on schema bg_school from public, anon, authenticated;
 create table bg_school.staff(id uuid primary key references auth.users(id) on delete cascade);
@@ -25,7 +28,7 @@ alter table bg_school.credentials enable row level security;
 alter table bg_school.audit enable row level security;
 revoke all on all tables in schema bg_school from public,anon,authenticated;
 
-create function public.bg_portal(op text, payload jsonb default '{}') returns jsonb
+create function bg_rpc.bg_portal(op text, payload jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare
  uid uuid := auth.uid();
@@ -48,6 +51,7 @@ begin
    return result;
  end if;
  if op='apply' then
+   if payload->>'connection' not in ('Bomi','Bong','Gbarpolu','Grand Bassa','Grand Cape Mount','Grand Gedeh','Grand Kru','Lofa','Margibi','Maryland','Montserrado','Nimba','River Cess','River Gee','Sinoe','Liberian diaspora') then raise exception 'Select a county or diaspora'; end if;
    if (payload->>'liberian') is distinct from 'true' then raise exception 'Eligibility declaration required'; end if;
    insert into bg_school.students(id,full_name,connection) values(uid,trim(payload->>'name'),trim(payload->>'connection'));
  end if;
@@ -100,13 +104,25 @@ begin
  else raise exception 'Unknown operation'; end if;
  return jsonb_build_object('ok',true);
 end $$;
-revoke all on function public.bg_portal(text,jsonb) from public,anon;
-grant execute on function public.bg_portal(text,jsonb) to authenticated;
-create function public.bg_verify(token uuid) returns jsonb language sql stable security definer set search_path='' as $$
+revoke all on function bg_rpc.bg_portal(text,jsonb) from public,anon;
+grant execute on function bg_rpc.bg_portal(text,jsonb) to authenticated;
+create function bg_rpc.bg_verify(token uuid) returns jsonb language sql stable security definer set search_path='' as $$
  select coalesce((select jsonb_build_object('status',case when c.revoked then 'revoked' else 'valid' end,'issued',c.issued,
  'holder',case when c.revoked then null else left(s.full_name,1)||'… '||left(split_part(s.full_name,' ',-1),1)||'.' end)
  from bg_school.credentials c join bg_school.students s on s.id=c.student where c.code=token),'{"status":"unknown"}'::jsonb)
 $$;
+revoke all on function bg_rpc.bg_verify(uuid) from public;
+grant execute on function bg_rpc.bg_verify(uuid) to anon,authenticated;
+create function public.bg_portal(op text,payload jsonb default '{}') returns jsonb
+language sql security invoker set search_path='' as $fn$
+ select bg_rpc.bg_portal(op,payload)
+$fn$;
+create function public.bg_verify(token uuid) returns jsonb
+language sql stable security invoker set search_path='' as $fn$
+ select bg_rpc.bg_verify(token)
+$fn$;
+revoke all on function public.bg_portal(text,jsonb) from public,anon;
+grant execute on function public.bg_portal(text,jsonb) to authenticated;
 revoke all on function public.bg_verify(uuid) from public;
 grant execute on function public.bg_verify(uuid) to anon,authenticated;
 commit;
