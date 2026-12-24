@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:13,635
+Bioinformatics uses computation and statistics to ask and answer biological questions. In this lesson, you will read a short DNA sequence, count its bases, and calculate one useful sequence statistic.
+
+2
+00:00:13,635 --> 00:00:24,940
+DNA sequences are often represented as strings of the four bases A, C, G and T. The sequence shown here is a short synthetic training example. It is not a patient or pathogen sequence.
+
+3
+00:00:24,940 --> 00:00:34,340
+This sequence has eight bases. Two are G and two are C. Four divided by eight is one half. Multiply by one hundred to get fifty percent GC content.
+
+4
+00:00:34,340 --> 00:00:47,205
+A computer can automate this calculation for many sequences. Inspect the input, check for invalid symbols, count G and C, and divide by the length. Always describe whether your data are synthetic or real.
+
+5
+00:00:47,205 --> 00:01:00,735
+GC content is one descriptive property of a sequence. It does not establish a gene's function, an organism's identity, or a medical diagnosis. In the notebook, try another sequence and compare your results.
