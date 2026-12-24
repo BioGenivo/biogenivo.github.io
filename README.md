@@ -14,4 +14,4 @@ Registration, country eligibility, administration, progress and demonstration ce
 BioGenivo Life Sciences — deep teal #183D3B, charcoal #252D32 and white. Divisions: BioGenivo Institute, BioGenivo Research and BioGenivo Clinical Research.
 
 ## Notebook-based learning
-The first full notebook lesson is available through the Institute's Notebook Lab (institute/#notebook), and the editable Python 3 notebook is in institute/notebooks/01-introduction-to-bioinformatics.ipynb. The initial lesson is text-first, with no video playback or required external packages. The website displays code and sample outputs; students can run the actual notebook in Jupyter or Colab. Other course pages remain prototype material pending full notebook development.
+Module 1 opens in the browser at institute/#notebook. Python runs on demand in a web worker using Pyodide from jsDelivr. The lesson and examples remain readable without loading Python. Edits are held in memory. The public site provides no notebook file, but visible content can be copied and earlier versions remain in Git history.
