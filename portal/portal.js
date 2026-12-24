@@ -16,7 +16,7 @@ const prompts=[
 'Report the combined specimen link percentage for the two gardens in Module 9 and one limitation.',
 'Submit the Module 10 research brief. Include the unit, duplicate handling, both garden percentages, sensitivity check and a limitation.'];
 const moduleTitles=['Introduction to Bioinformatics','Molecular Biology and Genomics','Python for Life Sciences','Biological Databases','DNA and Protein Analysis','Alignment and BLAST','Next-Generation Sequencing','Transcriptomics','Applications in Liberia','Final Project and Assessment'];
-const notebookRoot='https://biogenivo.github.io/institute/#notebook';
+
 function studentEntry(heading,content){
  const strands=Array.from({length:32},(_,i)=>{
    const x=6+i*10,y=41*Math.sin(i*.29),z=2*Math.cos(i*.29);
@@ -31,6 +31,7 @@ const form=(cmd,html,label)=>'<form data-cmd="'+cmd+'">'+html+'<button>'+label+'
 function view(heading,body){
  $('nav').innerHTML=(jwt?btn('home','My learning')+(profile?.admin?btn('queue','Administration'):''):'')+btn('verify','Verify certificate')+(jwt?btn('logout','Sign out'):btn('home','Sign in'));
  if(!jwt&&!staffPage&&heading!=='Verify a certificate')$('nav').innerHTML=btn('verify','Verify certificate');
+ if(!staffPage&&!jwt&&ready)$('nav').innerHTML=btn('catalogue','Courses')+$('nav').innerHTML;
  if(staffPage)$('nav').innerHTML=jwt?btn('home','Dashboard')+btn('logout','Sign out'):'';
  $('main').innerHTML='<h1>'+esc(heading)+'</h1>'+body;
  $('notice').textContent='';
@@ -57,7 +58,7 @@ async function request(path,body,session=true,retry=true){
  return data;
 }
 const rpc=(op,payload={})=>request('/rest/v1/rpc/bg_portal',{op,payload});
-function reset(){refreshToken='';jwt='';email='';profile=null;login()}
+function reset(){if(typeof moduleDrafts!=='undefined')moduleDrafts.forEach(d=>d.clear());refreshToken='';jwt='';email='';profile=null;login()}
 function login(){
  if(staffPage)return view('Administrator sign in','<div class="entry"><span class="eyebrow">Staff access</span><p>Use your registered email to receive a one-time code.</p>'+form('otp','<label>Email address<input name="email" type="email" required autocomplete="email" autocapitalize="none" spellcheck="false"></label>','Email my code')+'<small>Only designated administrators can open the dashboard. Reloading ends this session.</small></div>');
  if(ready)return studentEntry('Student sign in','<p>New here? Use your email to apply. Returning students can sign in with the same address.</p>'+form('otp','<label>Email address<input required type="email" name="email" placeholder="you@example.com" autocomplete="email" autocapitalize="none" spellcheck="false"></label>','Email a sign-in code')+'<small>Enrolment is open to Liberians at home and abroad, subject to staff approval. Your sign-in ends when you reload.</small>');
@@ -79,26 +80,33 @@ async function home(){
  profile=await rpc('me');
  const s=profile.student;
  if(profile.admin&&!s)return view('Staff account','<section><p>Use a separate student email for enrolment. Staff cannot approve their own application.</p>'+btn('queue','Open administration')+'</section>');
- if(!s)return view('Apply for enrolment',(profile.admin?'<section>Staff access enabled. '+btn('queue','Open administration')+'</section>':'')+form('apply','<p>Staff review applications from Liberians, including those in the diaspora. Approved learners can submit coursework. Public notebook lessons remain open.</p><label>Name for certificate<input name="name" required minlength="2" maxlength="80" autocomplete="name"></label><label>County in Liberia or diaspora<select name="connection" required><option value="">Choose one</option>'+['Bomi','Bong','Gbarpolu','Grand Bassa','Grand Cape Mount','Grand Gedeh','Grand Kru','Lofa','Margibi','Maryland','Montserrado','Nimba','River Cess','River Gee','Sinoe','Liberian diaspora'].map(c=>'<option>'+c+'</option>').join('')+'</select></label><label><input type="checkbox" required name="liberian"> I confirm I am Liberian.</label><p>Staff can see your application, email, scores and submitted coursework. Someone with your certificate ID can check its status, date and initials. Contact biogenivo@gmail.com for corrections or deletion requests.</p>','Request enrolment'));
+ if(!s)return view('Apply for enrolment',(profile.admin?'<section>Staff access enabled. '+btn('queue','Open administration')+'</section>':'')+form('apply','<p>Staff review applications from Liberians, including those in the diaspora. Approved learners can submit coursework. Once approved, you can study and submit responses in this portal.</p><label>Name for certificate<input name="name" required minlength="2" maxlength="80" autocomplete="name"></label><label>County in Liberia or diaspora<select name="connection" required><option value="">Choose one</option>'+['Bomi','Bong','Gbarpolu','Grand Bassa','Grand Cape Mount','Grand Gedeh','Grand Kru','Lofa','Margibi','Maryland','Montserrado','Nimba','River Cess','River Gee','Sinoe','Liberian diaspora'].map(c=>'<option>'+c+'</option>').join('')+'</select></label><label><input type="checkbox" required name="liberian"> I confirm I am Liberian.</label><p>Staff can see your application, email, scores and submitted coursework. Someone with your certificate ID can check its status, date and initials. Contact biogenivo@gmail.com for corrections or deletion requests.</p>','Request enrolment'));
  if(s.status!=='approved')return view('Enrolment '+s.status,'<section><h2>'+esc(s.full_name)+'</h2><p>'+({pending:'Your application is awaiting staff approval. Return here to check your status.',declined:'Your application was declined. Contact the Institute if you need to correct your details.',suspended:'Your access is paused. Contact the Institute for assistance.'}[s.status]||'Review in progress.')+'</p><p>Contact biogenivo@gmail.com for help with your application. Never email identity documents.</p>'+btn('home','Refresh status')+'</section>');
  const m=s.completed+1;
  let body='<section class="course"><h2>'+title+'</h2><p>'+esc(s.full_name)+' · '+s.completed+' of 10 modules complete</p><progress aria-label="Modules completed" max="10" value="'+s.completed+'"></progress><p>Best final score '+(s.best==null?'pending':s.best+'/12')+'</p></section>';
- body+='<details class="outline"><summary>Notebook library · 10 modules</summary><p>Practice is open. Submit your assessed work here in module order.</p>'+moduleTitles.map((name,i)=>'<a href="'+notebookRoot+'/'+(i+1)+'" target="_blank" rel="noopener">'+(i+1)+'. '+name+(i<s.completed?' ✓':'')+' ↗</a>').join('')+'</details>';
+ body+='<details class="outline"><summary>Course outline · 10 modules</summary>'+moduleTitles.map((name,i)=>i<s.completed?btn('read','✓ '+(i+1)+'. '+name,i+1):'<p>'+(i+1)+'. '+name+(i===s.completed?' · '+(s.submitted?'In review':'Current'):'')+'</p>').join('')+'</details>';
  if(profile.credential)body+='<section>'+ (profile.credential.revoked?'Certificate revoked.':btn('certificate','View certificate'))+'</section>';
  else if(s.submitted)body+='<section>Project submitted for staff review. '+btn('home','Check decision')+'</section>';
  else{
- body+='<section><span class="kicker">Module '+m+' of 10</span><h2>'+moduleTitles[m-1]+'</h2><p>Read the notebook in a separate tab, then return here to save your answer. Notebook practice scores stay separate from your assessed work.</p><a class="action" href="'+notebookRoot+'/'+m+'" target="_blank" rel="noopener">Open notebook '+m+' ↗</a>'+(s.feedback?'<p>Reviewer feedback</p><pre>'+esc(s.feedback)+'</pre>':'')+'<label for="work">'+prompts[m-1]+'</label><textarea id="work" rows="7" maxlength="4000">'+esc(s.responses[m])+'</textarea><small>Minimum '+(m===10?100:20)+' characters for submission. Save before leaving this page.</small><div class="actions">'+btn('draft','Save draft')+(m<10?btn('advance','Submit and continue'):s.best>=9?btn('submit','Submit project for review'):'')+'</div></section>';
+ body+='<div class="lessonbar"><span class="kicker">Module '+m+' of 10</span>'+btn('jump','Go to assessed response','assessment')+'</div><div id="lesson" data-module="'+m+'"></div><section class="assessed" id="assessment"><span class="kicker">Module '+m+' · Required</span><h2>Assessed response</h2>'+(s.feedback?'<p>Reviewer feedback</p><pre>'+esc(s.feedback)+'</pre>':'')+'<label for="work">'+prompts[m-1]+'</label><textarea id="work" rows="7" maxlength="4000">'+esc(s.responses[m])+'</textarea><small>Minimum '+(m===10?100:20)+' characters for submission. Save before leaving this page.</small><div class="actions">'+btn('draft','Save draft')+(m<10?btn('advance','Submit and continue'):s.best>=9?btn('submit','Submit project for review'):'')+'</div></section>';
  if(m===10)body+=form('exam','<h2>Final assessment</h2><p>Pass with 9 of 12. Grading also saves your draft. Your best result counts.</p>'+exam.map(([q,choices],i)=>'<fieldset><legend>'+(i+1)+'. '+esc(q)+'</legend>'+choices.map((a,j)=>'<label><input type="radio" required name="q'+i+'" value="'+j+'"> '+esc(a)+'</label>').join('')+'</fieldset>').join(''),'Save and grade');
  }
  body+=Object.entries(s.responses).filter(([i])=>Number(i)<=s.completed||s.submitted).map(([i,t])=>'<details><summary>Module '+Number(i)+' response</summary><pre>'+esc(t)+'</pre></details>').join('');
  view('My learning',body);
+ if(!profile.credential&&!s.submitted&&typeof drawLesson==='function')drawLesson(m);
 }
 async function queue(){
  const rows=await rpc('queue');
  view('Enrolment and assessment','<p>Confirm eligibility through your approved process before granting access. County and self-declaration alone do not verify citizenship.</p>'+btn('queue','Refresh')+(rows.map(r=>'<article><h2>'+esc(r.name)+'</h2><p>'+esc(r.email)+' · '+esc(r.connection)+'</p><p>'+esc(r.status)+' · '+r.completed+'/10 complete · '+(r.best==null?'No exam':r.best+'/12')+'</p><div class="actions">'+(r.status==='approved'?btn('suspend','Suspend',r.id):btn('approve','Approve eligibility',r.id))+(r.status==='pending'?btn('decline','Decline',r.id):'')+(r.submitted&&!r.code?btn('review','Review submissions',r.id):'')+(r.code?(r.revoked?'Revoked':btn('revoke','Revoke certificate',r.id)):'')+'</div></article>').join('')||'<p>No applications yet.</p>'));
 }
 async function action(cmd,id,fd){
- if(['home','logout','verify','queue'].includes(cmd)&&!staffPage&&profile?.student&&$('work')?.value!==undefined&&$('work').value.trim()!==(profile.student.responses[profile.student.completed+1]||'').trim()&&!confirm('Leave without saving your response?'))return;
+ if(['home','logout','verify','queue','read'].includes(cmd)&&!staffPage&&profile?.student&&$('work')?.value!==undefined&&$('work').value.trim()!==(profile.student.responses[profile.student.completed+1]||'').trim()&&!confirm('Leave without saving your response?'))return;
+ if(cmd==='jump'){$(id)?.scrollIntoView();return}
+ if(cmd==='catalogue'&&!jwt)return catalogueView();
+ if(cmd==='read'&&Number(id)>0&&Number(id)<=profile.student.completed){
+   view(moduleTitles[id-1],btn('home','Back to my learning')+'<div id="lesson"></div><section><h2>Submitted response</h2><pre>'+esc(profile.student.responses[id])+'</pre></section>'+btn('home','Back to my learning'));
+   return drawLesson(Number(id));
+ }
  if(cmd==='home')return home();
  if(cmd==='restart')return reset();
  if(cmd==='otp'||cmd==='resend'){
@@ -116,6 +124,7 @@ async function action(cmd,id,fd){
  if(cmd==='apply'){await rpc('apply',{name:fd.get('name'),connection:fd.get('connection'),liberian:fd.has('liberian')});return home()}
  if(['draft','advance','submit','exam'].includes(cmd)){
  const module=profile.student.completed+1,text=$('work').value.trim();
+ if(cmd==='advance'&&text.length<20)throw Error('Write at least 20 characters in the assessed response box.');
  if(cmd==='advance'&&text.length>=20&&!confirm('Submit this response? You can read it later, but cannot edit it after submission.'))return;
  if(cmd==='submit'&&!confirm('Send this report and your responses to staff for review?'))return;
  await rpc(cmd==='exam'?'draft':cmd,{module,text});
@@ -124,7 +133,9 @@ async function action(cmd,id,fd){
  const result=await rpc('exam',{module,answers:exam.map((_,i)=>fd.get('q'+i))});
  await home();$('notice').textContent='Attempt score '+result.points+'/12. '+(result.points>=9?'Passed. Submit your report when ready.':'Review the notebooks and retry.');return;
  }
- return home();
+ await home();
+ if(cmd==='advance')$('notice').textContent='Module '+module+' saved. You can now start Module '+(module+1)+'.';
+ return;
  }
  if(cmd==='queue')return queue();
  if(cmd==='review'){
@@ -150,17 +161,21 @@ async function action(cmd,id,fd){
  $('result').textContent=r.status==='valid'?'Valid · '+title+' · '+r.holder+' · '+r.issued:r.status==='revoked'?'Revoked':'No matching certificate.';
  }
 }
+let clearNotice;
 async function handle(cmd,id,fd){
  if(busy)return;
- busy=true;$('notice').textContent='Please wait…';
+ clearTimeout(clearNotice);busy=true;$('notice').textContent='Please wait…';
  const activeControls=document.querySelectorAll?.("button:enabled, input:enabled, select:enabled, textarea:enabled")||[];
  for(const el of activeControls)el.disabled=true;
  try{await action(cmd,id,fd);if($('notice').textContent==='Please wait…')$('notice').textContent=''}
  catch(e){$('notice').textContent=e.message||'Connection failed. Please retry.'}
- finally{for(const el of activeControls)el.disabled=false;busy=false}
+ finally{if($('notice').textContent&&typeof setTimeout==='function')clearNotice=setTimeout(()=>{$('notice').textContent=''},6500);for(const el of activeControls)el.disabled=false;busy=false}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-cmd]');if(b)handle(b.dataset.cmd,b.dataset.id)});
-document.addEventListener('submit',e=>{e.preventDefault();handle(e.target.dataset.cmd,null,new FormData(e.target))});
+document.addEventListener('submit',e=>{e.preventDefault();if(!e.target.dataset.cmd)return;handle(e.target.dataset.cmd,null,new FormData(e.target))});
 if(window.addEventListener)window.addEventListener('pagehide',reset);
 login();
-if(!staffPage&&ready&&location.hash.startsWith('#verify/')){action('verify');handle('lookup',location.hash.slice(8))}
+if(!staffPage&&ready){
+ if(location.hash==='#verify'||location.hash.startsWith('#verify/')){action('verify');if(location.hash.length>8)handle('lookup',location.hash.slice(8))}
+ if(location.hash==='#catalogue')catalogueView();
+}

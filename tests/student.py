@@ -49,6 +49,9 @@ with sync_playwright() as pw:
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),t
   def click(t):p.get_by_role('button',name=t,exact=True).click()
   check('Student sign in')
+  click('Courses')
+  check('Course catalogue')
+  click('Sign in or apply')
   p.screenshot(path='/tmp/login'+str(width)+'.png')
   p.fill('[name=email]','student@example.invalid')
   click('Email a sign-in code')
@@ -70,8 +73,20 @@ with sync_playwright() as pw:
   s['status']='approved'
   click('Refresh status')
   for m in range(1,11):
-   check('Open notebook '+str(m))
-   assert p.locator('a.action').get_attribute('href').endswith('#notebook/'+str(m))
+   check('Module '+str(m)+' of 10')
+   assert p.locator('#lesson .notebook-paper').count()==1 and p.locator('.py-editor').count()>0
+   assert 'demo certificate' not in p.inner_text('body').lower()
+   if m==1:
+    p.locator('.nb-browser-exercise button').click()
+    check('66.7%')
+    p.locator('#lesson summary').first.click()
+    p.locator('#lesson aside a').first.click()
+    p.screenshot(path='/tmp/notebook'+str(width)+'.png')
+   if 1<m<10:
+    for q in range(5):p.locator('#lesson [name=q'+str(q)+']').first.check()
+    p.locator('#lesson form button').click()
+    check('of 5 correct')
+   click('Go to assessed response')
    p.fill('#work','Sample classroom response. '*5)
    if m==1:
     click('Save draft')
@@ -87,6 +102,10 @@ with sync_playwright() as pw:
   s['completed']=10
   state['credential']=dict(code=code,issued='2026-12-24',revoked=False)
   click('Check decision')
+  p.locator('.outline summary').click()
+  p.locator('.outline button').first.click()
+  check('Submitted response')
+  p.locator('button[data-cmd=home]').last.click()
   click('View certificate')
   check('Certificate of completion')
   click('Sign out')

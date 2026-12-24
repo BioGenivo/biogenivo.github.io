@@ -1,6 +1,6 @@
 # BioGenivo Institute pilot
 
-This branch is a staged integration. The staging configuration uses a public key. The live demo remains separate. Keep the demo's browser records separate from enrolment. Approved participation covers sequential submissions, not access to the public practice materials. The portal records nine written responses and a final report. It reuses the public practice exam, so treat it as an open-book pilot. A staff member must check all ten submissions before issuing a certificate of completion. No accreditation is implied.
+This branch is a staged integration. The staging configuration uses a public key. Both /institute/ and /portal/ now use the authenticated student interface. The live site stays unchanged until approved deployment. Legacy links open the portal, with #verify and #catalogue handled directly. Practice code and notes stay in memory. Static lesson files are public once deployed, so access control covers student records and coursework submissions. The portal records nine written responses and a final report. It reuses the public practice exam, so treat it as an open-book pilot. A staff member must check all ten submissions before issuing a certificate of completion. No accreditation is implied.
 
 ## Staging
 
@@ -8,7 +8,7 @@ This branch is a staged integration. The staging configuration uses a public key
 2. Enable signup and use an email code in both the sign-up confirmation and magic-link templates with the Supabase template variable `{{ .Token }}`. For learners outside the project team, configure a verified sender and SMTP. Configure abuse protection and limits. Do not use real learner data during testing.
 3. Set portal/config.js to the project origin and its sb_publishable_ key only. Never add a secret, database password, personal access token or service key. Serve over HTTPS. Use an isolated staging origin before production. Browser tokens are in memory. Reloading requires another code.
 4. Sign in as the designated reviewer. In the SQL editor confirm the account's email and UUID from auth.users. A project owner can then run `insert into bg_school.staff(id) values ('REVIEWER-UUID');` with the verified UUID. No website user can assign staff privileges.
-5. Run `node tests/portal.cjs` from the repository root. Test real mail delivery, declined and suspended accounts, approval, saves across devices, module order, returns for revision, certificate issuance, anonymous lookup and revocation with separate test accounts. Review data retention, eligibility criteria, privacy, backups and staff access before onboarding students.
+5. Run `node tests/portal.cjs`, `python tests/student.py institute/index.html` and `python tests/admin.py` from the repository root with Chromium and Playwright installed. Test real mail delivery, declined and suspended accounts, approval, saves across devices, module order, returns for revision, certificate issuance, anonymous lookup and revocation with separate test accounts. Review data retention, eligibility criteria, privacy, backups and staff access before onboarding students.
 
 ## Staff workflow
 

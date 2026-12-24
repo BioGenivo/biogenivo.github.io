@@ -21,7 +21,7 @@ const student={full_name:'<Student>',status:'approved',completed:0,best:null,res
  for(let i=0;i<10;i++){
  response={student:{...student,completed:i}};
  await ctx.home();
- assert.match(el.main.innerHTML,new RegExp('#notebook/'+(i+1)+'"'));
+ assert.match(el.main.innerHTML,new RegExp('data-module="'+(i+1)+'"'));
  assert(!el.main.innerHTML.includes('<Student>'));
  assert.equal(el.main.innerHTML.includes('Grade assessment')||el.main.innerHTML.includes('Save and grade'),i===9);
  }
