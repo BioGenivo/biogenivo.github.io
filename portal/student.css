@@ -1,0 +1,46 @@
+.student{background:#f3f7f6;min-height:100vh;color:#213c39}
+.student main{overflow-wrap:anywhere}
+.student header{padding:10px max(4vw,16px)}
+.student nav button{border:none;font-size:.94rem;padding:8px}
+.student button:hover,.student .action:hover{box-shadow:0 0 0 2px #8eb7af}
+.student :focus-visible{outline:3px solid #479688;outline-offset:3px}
+.student main:has(.intro){width:min(92%,960px);margin:clamp(22px,8vh,88px) auto 32px;display:grid;grid-template-columns:45% 55%;background:white;border-radius:18px;overflow:hidden;box-shadow:0 12px 46px #163e3910;border:1px solid #d4e2df}
+.intro,.access{padding:clamp(24px,4vw,48px)}
+.intro{background:#183d3b;color:white;display:flex;flex-direction:column;justify-content:space-between}
+.intro h2{font:normal clamp(30px,3.3vw,45px)/1.13 Georgia,serif;color:white;letter-spacing:-.03em;margin:24px 0 12px}
+.intro p{color:#d4e8e4;margin:0}
+.kicker{font-size:.74rem;letter-spacing:.14em;font-weight:700;color:#396d64;text-transform:uppercase}
+.intro .kicker{color:#b6e3d9}
+.intro svg{width:100%;margin:25px 0 0}
+.access{align-self:center}
+.access h1{font-size:clamp(26px,3vw,34px);margin:0}
+.access p{color:#475e5a}
+.access form{padding:0;border:none;margin:24px 0 12px}
+.access button{width:100%}
+.access>button{background:white;color:#183d3b;border-color:#cedbd8}
+.student input,.student select,.student textarea{font-size:16px;font-weight:400}
+.student input[name=code][inputmode]{letter-spacing:.22em}
+.student progress{height:14px;display:block}
+.student footer{text-align:center;padding:0 12px 28px;max-width:640px}
+.student #notice:empty{display:none}
+.student article,.student section{border-radius:12px}
+.student .course{background:#183d3b;color:white}
+.course h2{color:white}
+.course progress{accent-color:#a1dfcf}
+.course p:last-child{margin-bottom:0}
+.student .outline a{display:block;padding:12px 0;border-top:1px solid #dae5e2}
+.student .outline summary{margin:0}
+.student .outline summary+*{margin-top:12px}
+@media(max-width:680px){
+.student main:has(.intro){display:block;margin:16px auto}
+.student header img{width:136px}
+.student header,.student nav{gap:2px}
+.student nav button{font-size:.85rem;margin:0;padding:6px}
+.intro,.access{padding:22px}
+.intro h2{font-size:26px;margin:8px 0}
+.intro svg{display:none}
+.intro p{font-size:14px}
+.student main{margin:18px auto}
+.student .actions button{width:100%}
+}
+@media print{.student{background:white}.student main{width:100%}.student .paper{break-inside:avoid}}
