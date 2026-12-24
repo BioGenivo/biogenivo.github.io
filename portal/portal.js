@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const staffPage=document.body?.classList.contains('staff')===true;
 const ready=/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(projectURL)&&/^sb_publishable_[\w-]+$/.test(publishableKey);
 const title='Applied Bioinformatics and Genomics';
 const prompts=[
@@ -19,6 +20,7 @@ const btn=(cmd,label,id='')=>'<button type="button" data-cmd="'+cmd+'" data-id="
 const form=(cmd,html,label)=>'<form data-cmd="'+cmd+'">'+html+'<button>'+label+'</button></form>';
 function view(heading,body){
  $('nav').innerHTML=(jwt?btn('home','My learning')+(profile?.admin?btn('queue','Administration'):''):'')+btn('verify','Verify certificate')+(jwt?btn('logout','Sign out'):btn('home','Sign in'));
+ if(staffPage)$('nav').innerHTML=jwt?btn('home','Dashboard')+btn('logout','Sign out'):'';
  $('main').innerHTML='<h1>'+esc(heading)+'</h1>'+body;
  $('notice').textContent='';
  window.scrollTo(0,0);
@@ -38,6 +40,7 @@ async function request(path,body,session=true,retry=true){
  return request(path,body,true,false);
  }
  if(session&&r.status===401){reset();throw Error('Session expired. Sign in again to continue.')}
+ if(staffPage&&path==='/auth/v1/verify'&&[400,403,422].includes(r.status))throw Error('Invalid or expired code. Check the latest email or request another code.');
  throw Error(data?.code==='P0001'?data.message:r.status===429?'Too many attempts. Please wait before retrying.':'Request failed. Check your information and try again.');
  }
  return data;
@@ -45,11 +48,22 @@ async function request(path,body,session=true,retry=true){
 const rpc=(op,payload={})=>request('/rest/v1/rpc/bg_portal',{op,payload});
 function reset(){refreshToken='';jwt='';email='';profile=null;login()}
 function login(){
+ if(staffPage)return view('Administrator sign in','<div class="entry"><span class="eyebrow">Staff access</span><p>Use your registered email to receive a one-time code.</p>'+form('otp','<label>Email address<input name="email" type="email" required autocomplete="email" autocapitalize="none" spellcheck="false"></label>','Email my code')+'<small>Only designated administrators can open the dashboard. Reloading ends this session.</small></div>');
  view('Student sign in',ready?'<p>Use your email to register or return to the Institute. The code expires. This session ends when you reload the page.</p>'+form('otp','<label>Email address<input required type="email" name="email" autocomplete="email"></label>','Email a sign-in code'):'<section><h2>Portal setup in progress</h2><p>Registration is closed. No personal details are collected on this page.</p><a href="../institute/#notebook">Open the public notebook lessons</a></section>');
  if(!ready)$('nav').innerHTML='';
 }
 async function home(){
  if(!jwt)return login();
+ if(staffPage){
+   try{
+     profile=await rpc('me');
+     if(profile?.admin!==true)throw Error('This account does not have administrator access.');
+     return await queue();
+   }catch(err){
+     if(jwt)await request('/auth/v1/logout?scope=local',{},true,false).catch(()=>{});
+     reset();throw err;
+   }
+ }
  profile=await rpc('me');
  const s=profile.student;
  if(!s)return view('Apply for enrolment',(profile.admin?'<section>Staff access enabled. '+btn('queue','Open administration')+'</section>':'')+form('apply','<p>Staff review applications from Liberians, including those in the diaspora. Approved learners can submit coursework. Public notebook lessons remain open.</p><label>Name for certificate<input name="name" required minlength="2" maxlength="80" autocomplete="name"></label><label>County in Liberia or diaspora<select name="connection" required><option value="">Choose one</option>'+['Bomi','Bong','Gbarpolu','Grand Bassa','Grand Cape Mount','Grand Gedeh','Grand Kru','Lofa','Margibi','Maryland','Montserrado','Nimba','River Cess','River Gee','Sinoe','Liberian diaspora'].map(c=>'<option>'+c+'</option>').join('')+'</select></label><label><input type="checkbox" required name="liberian"> I confirm I am Liberian.</label><p>Staff can see your application, email, scores and submitted coursework. Someone with your certificate ID can check its status, date and initials. Contact biogenivo@gmail.com for corrections or deletion requests.</p>','Request enrolment'));
@@ -71,9 +85,11 @@ async function queue(){
 }
 async function action(cmd,id,fd){
  if(cmd==='home')return home();
- if(cmd==='otp'){
- email=fd.get('email').trim();
- await request('/auth/v1/otp',{email,create_user:true},false);
+ if(cmd==='restart')return reset();
+ if(cmd==='otp'||cmd==='resend'){
+ if(cmd==='otp')email=fd.get('email').trim();
+ await request('/auth/v1/otp',{email,create_user:!staffPage},false);
+ if(staffPage)return view('Check your email','<div class="entry"><p>If registered, <strong>'+esc(email)+'</strong> will receive a code. Enter the newest code below.</p>'+form('code','<label>One-time code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required maxlength="10"></label>','Open dashboard')+btn('resend','Send another code')+btn('restart','Change email')+'</div>');
  return view('Check your email',form('code','<label>Sign-in code for '+esc(email)+'<input required name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}"></label>','Sign in'));
  }
  if(cmd==='code'){
@@ -127,5 +143,6 @@ async function handle(cmd,id,fd){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-cmd]');if(b)handle(b.dataset.cmd,b.dataset.id)});
 document.addEventListener('submit',e=>{e.preventDefault();handle(e.target.dataset.cmd,null,new FormData(e.target))});
+if(staffPage)window.addEventListener('pagehide',reset);
 login();
-if(ready&&location.hash.startsWith('#verify/')){action('verify');handle('lookup',location.hash.slice(8))}
+if(!staffPage&&ready&&location.hash.startsWith('#verify/')){action('verify');handle('lookup',location.hash.slice(8))}
