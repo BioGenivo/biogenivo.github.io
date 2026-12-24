@@ -41,7 +41,7 @@ const student={full_name:'<Student>',status:'approved',completed:0,best:null,res
  }
  const old=vm.runInNewContext(read('institute/module10.js')+';finalItems');
  assert.equal(JSON.stringify(old.map(q=>q.slice(0,2))),run('JSON.stringify(exam)'));
- const key=read('supabase/migrations/202612240001_institute.sql').match(/array\[('[0-2]'(?:,'[0-2]')+)\]/)[1].replace(/'/g,'');
+ const key=read('supabase/migrations/20261224134924_institute_portal.sql').match(/array\[('[0-2]'(?:,'[0-2]')+)\]/)[1].replace(/'/g,'');
  assert.equal(old.map(q=>q[2]).join(','),key);
  console.log('Portal interface checks passed with simulated responses. Exam key matches 12 questions.');
 })().catch(e=>{console.error(e);process.exitCode=1});
