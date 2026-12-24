@@ -5,7 +5,19 @@ function createPythonWorker(){
  return new Worker('../institute/python-worker.js');
 }
 function catalogueView(){
- view('Course catalogue','<section class="course"><span>Certificate programme · Liberia</span><h2>'+title+'</h2><p>Learn with ten guided notebooks, written responses and a final assessment. Staff review your work before issuing a certificate.</p><ol>'+moduleTitles.map(n=>'<li>'+n+'</li>').join('')+'</ol>'+btn('home','Sign in or apply')+'</section><h2>Short courses</h2><p>Preview the course outlines. Enrolment is currently limited to the certificate programme.</p>'+courses.filter(c=>c.id!=='applied').map(c=>'<details><summary>'+esc(c.title)+'</summary><p>'+esc(c.level)+' · '+esc(c.duration)+'</p><p>'+esc(c.desc)+'</p><ol>'+c.lessons.map(l=>'<li>'+esc(l.title)+'</li>').join('')+'</ol></details>').join(''));
+ view('Course catalogue',`<section class="enrol">
+ <div class="pitch"><div><span class="eyebrow">Self-paced · 10 modules</span><h2>${title}</h2>
+ <p>Use Python to explore plant data, read DNA records and write a short research report. Practise in your browser, one notebook at a time.</p>
+ </div><div class="cover cover1" role="img" aria-label="Laptop showing a biological dataset"></div></div>
+ <p><strong>For Liberians at home and abroad.</strong> No university affiliation is required. You can read on a phone. A computer makes coding easier.</p>
+ <div class="actions">${btn('signup','Apply for the course')}${btn('preview','Try a lesson')}${btn('home','Sign in')}</div>
+ <h3>How to enrol</h3>
+ <p>Verify your email, set a password and tell us about your background. Staff review each application. Sign in again to check your status.</p>
+ <details><summary>Explore the 10 modules</summary><ol>${moduleTitles.map((n,i)=>'<li><strong>'+esc(n)+'</strong><br>'+esc(desc[i])+'</li>').join('')}</ol></details>
+ <details><summary>How to earn a certificate</summary><p>Complete nine written responses, score at least 9 out of 12 on the open-book assessment and submit your final report. Staff review your work before issuing a BioGenivo Institute certificate of completion. It carries no academic credit.</p></details>
+ <details><summary>Internet access and privacy</summary><p>Running Python for the first time uses extra data. You can read the notebooks without loading Python. Save your assessed work before leaving. Practice edits are temporary.</p><p>Staff can review your application and coursework. Anyone with your certificate ID can check its status, date and initials. For help or deletion requests, email <a href="mailto:biogenivo@gmail.com">biogenivo@gmail.com</a>.</p></details>
+ </section>`+
+'<h2>Short courses</h2><p>Preview the course outlines. Enrolment is currently limited to the certificate programme.</p>'+courses.filter(c=>c.id!=='applied').map(c=>'<details><summary>'+esc(c.title)+'</summary><p>'+esc(c.level)+' · '+esc(c.duration)+'</p><p>'+esc(c.desc)+'</p><ol>'+c.lessons.map(l=>'<li>'+esc(l.title)+'</li>').join('')+'</ol></details>').join(''));
 }
 function drawLesson(m){
  const host=$('lesson');

@@ -291,3 +291,13 @@ body:has(.gate){background:white}
 .dashhead button{width:100%}
 .stats{font-size:.83rem}
 }
+.enrol .pitch{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:center}
+.enrol .pitch h2{font-size:clamp(1.55rem,3vw,2rem);margin:8px 0}
+.enrol .pitch p,.enrol summary{margin:0}
+.enrol .actions button:not(:first-child){background:white;color:#183d3b}
+.enrol h3{margin:26px 0 0}
+.enrol details{padding:15px;margin:10px 0;background:#f4f9f7}
+.enrol summary::after{content:' +';float:right}
+.enrol details[open] summary::after{content:' −'}
+.enrol li{margin:0 0 12px}
+@media(max-width:650px){.enrol .pitch{grid-template-columns:1fr;gap:12px}.enrol .cover{width:min(100%,320px);justify-self:center}.enrol .actions button{flex:auto}.enrol .actions button:first-child{width:100%}}

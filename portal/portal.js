@@ -254,6 +254,7 @@ if(window.addEventListener)window.addEventListener('pagehide',reset);
 login();
 if(!staffPage&&ready){
  if(location.hash==='#verify'||location.hash.startsWith('#verify/')){action('verify');if(location.hash.length>8)handle('lookup',location.hash.slice(8))}
- else if(location.hash==='#catalogue')catalogueView();
+ else if(location.hash==='#catalogue'||location.hash==='#apply')catalogueView();
+ else if(location.hash==='#notebook')action('preview');
  else if(typeof landing==='function')landing();
 }
