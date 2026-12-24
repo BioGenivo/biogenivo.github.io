@@ -21,7 +21,7 @@ function landing(){
  $('main').innerHTML=`<div class="gate">
  <div class="gateleft"><div class="gatebox">
  <h1><img src="../assets/institute.svg" alt="BioGenivo Institute"></h1>
- <p>Learn bioinformatics with hands-on Python notebooks and real-world questions from Liberia.</p>
+ <p>Learn bioinformatics with hands-on Python notebooks and real-world questions from Liberia.</p><strong>Free first cohort · 4 weeks · Self-paced</strong>
  ${btn('home','Sign in with email')}${btn('preview','Try a lesson')}
  <div>New to BioGenivo? ${btn('signup','Sign up')}</div></div>
  <div class="gatefoot">${btn('catalogue','Courses')} · ${btn('verify','Verify certificate')}<br>Student access for Liberians at home and abroad</div></div>
@@ -60,7 +60,7 @@ function dashboard(s){
  $('nav').innerHTML='<span class="who">'+glyph(6)+esc(s.full_name)+'</span>'+btn('logout','Sign out');
  $('main').innerHTML=`<div class="workspace"><aside class="rail">${side}</aside><div class="journey">
  <div class="dashhead"><div><span class="kicker">My learning</span><h1>${title}</h1></div>${valid?btn('jump','See achievement','award'):n===10?'':s.submitted?btn('jump','Review status','award'):btn('study',n||s.responses[1]?'Resume course →':'Begin course →')}</div>
- <div class="stats"><span>${n} of 10 modules complete</span><span>${s.best==null?'Self-paced':'Best score '+s.best+'/12'}</span></div>
+ <div class="stats"><span>${n} of 10 modules complete</span><span>${s.best==null?'4 weeks · Self-paced':'Best score '+s.best+'/12'}</span></div>
  ${track(n)}
  ${s.submitted||cert?'<section id="award" class="award">'+award+'</section>':''}
  <div class="modules">${cards}</div>
