@@ -17,3 +17,6 @@ Review the Liberia declaration and county or diaspora connection. Use an agreed 
 ## Limitations
 
 Submitted responses for Modules 1–9 are frozen. The revision workflow reopens the final report. Reports are saved when the learner explicitly saves or submits. Older demo certificates and marks do not transfer. Pilot exams permit retries. No formal identity checks, proctoring or automated scientific review are implemented.
+
+## Student access
+Sign up verifies the email with a code before setting a password through Supabase Auth. Returning students use their password. Set or reset password requests a code for an existing account only. Do not enter any app password or mail credential. Administrator access continues to use its own email code. The profile migration retains all existing applications. Existing students can add education details from My profile. The university is optional. Updating a profile never changes the eligibility decision, coursework or certificate. Deploy the updated forms together with the migration. Older standalone files lack the new application fields.

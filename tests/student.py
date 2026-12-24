@@ -15,7 +15,12 @@ with sync_playwright() as pw:
    req=route.request
    data=req.post_data_json
    result={}
-   if '/otp' in req.url:assert data['create_user']
+   if '/otp' in req.url:assert data['create_user']==(state['student'] is None)
+   elif '/user' in req.url:
+    assert req.method=='PUT' and data=={'password':'a sample passphrase'} and req.headers['authorization']=='Bearer mock'
+   elif 'grant_type=password' in req.url:
+    assert data['password']=='a sample passphrase'
+    result={'access_token':'mock','refresh_token':'mock'}
    elif '/verify' in req.url:
     if data['token']=='000000':return route.fulfill(status=403,json={})
     result={'access_token':'mock','refresh_token':'mock'}
@@ -29,7 +34,11 @@ with sync_playwright() as pw:
     if op=='me':result=state
     elif op=='apply':
      assert a['liberian'] and a['connection']=='Bong'
+     assert a['background']=='Biology' and a['stage']=='Undergraduate'
      state['student']=dict(full_name=a['name'],status='pending',completed=0,responses={},best=None)
+    elif op=='profile':
+     assert a['university']=='Sample University'
+     s.update(a)
     elif op in ['advance','draft','submit']:
      s['responses'][str(a['module'])]=a['text']
      if op=='advance':s['completed']+=1
@@ -53,22 +62,56 @@ with sync_playwright() as pw:
   check('Course catalogue')
   click('Sign in or apply')
   p.screenshot(path='/tmp/login'+str(width)+'.png')
+  click('Sign up')
   p.fill('[name=email]','student@example.invalid')
-  click('Email a sign-in code')
+  click('Send verification code')
   p.fill('[name=code]','000000')
   click('Continue')
   check('Invalid or expired')
   click('Send another code')
   p.fill('[name=code]','12345678')
   click('Continue')
+  def setpass():
+   check('Choose a password')
+   p.fill('[name=password]','a sample passphrase')
+   p.fill('[name=repeat]','a mismatched passphrase')
+   click('Save password')
+   check('The passwords do not match')
+   p.fill('[name=repeat]','a sample passphrase')
+   click('Save password')
+  setpass()
   check('Apply for enrolment')
   p.fill('[name=name]','Alice Brown')
-  p.select_option('select','Bong')
+  p.select_option('[name=connection]','Bong')
+  p.select_option('[name=stage]','Undergraduate')
+  p.fill('[name=background]','Biology')
+  p.select_option('[name=experience]','New to bioinformatics')
+  p.screenshot(path='/tmp/form'+str(width)+'.png',full_page=True)
   click('Request enrolment')
   assert state['student']==None
   p.check('[name=liberian]')
   click('Request enrolment')
   check('Enrolment pending')
+  click('Sign out')
+  click('Set or reset password')
+  p.fill('[name=email]','student@example.invalid')
+  click('Send verification code')
+  p.fill('[name=code]','12345678')
+  click('Continue')
+  setpass()
+  check('Enrolment pending')
+  click('Sign out')
+  p.fill('[name=email]','student@example.invalid')
+  p.fill('[name=password]','a sample passphrase')
+  click('Sign in')
+  check('Enrolment pending')
+  click('My profile')
+  p.fill('[name=university]','Sample University')
+  p.fill('[name=background]','Biology')
+  p.select_option('[name=stage]','Undergraduate')
+  p.select_option('[name=experience]','Some coursework')
+  click('Save profile')
+  check('Profile saved')
   s=state['student']
   s['status']='approved'
   click('Refresh status')

@@ -14,7 +14,8 @@ assert.match(el.main.innerHTML,/Registration is closed/);
 run("const projectURL='https://example.supabase.co',publishableKey='sb_publishable_test';"+read('portal/exam.js')+code);
 const student={full_name:'<Student>',status:'approved',completed:0,best:null,responses:{}};
 (async()=>{
- assert.match(el.main.innerHTML,/sign-in code/);
+ assert.match(el.main.innerHTML,/Set or reset password/);
+ await ctx.action('signup');
  await ctx.action('otp',null,new Map([['email','example@example.com']]));
  assert.equal(calls.at(-1)[1].create_user,true);
  run("jwt='user-session'");

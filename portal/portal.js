@@ -31,6 +31,7 @@ const form=(cmd,html,label)=>'<form data-cmd="'+cmd+'">'+html+'<button>'+label+'
 function view(heading,body){
  $('nav').innerHTML=(jwt?btn('home','My learning')+(profile?.admin?btn('queue','Administration'):''):'')+btn('verify','Verify certificate')+(jwt?btn('logout','Sign out'):btn('home','Sign in'));
  if(!jwt&&!staffPage&&heading!=='Verify a certificate')$('nav').innerHTML=btn('verify','Verify certificate');
+ if(!staffPage&&jwt&&profile?.student)$('nav').innerHTML=btn('profile','My profile')+$('nav').innerHTML;
  if(!staffPage&&!jwt&&ready)$('nav').innerHTML=btn('catalogue','Courses')+$('nav').innerHTML;
  if(staffPage)$('nav').innerHTML=jwt?btn('home','Dashboard')+btn('logout','Sign out'):'';
  $('main').innerHTML='<h1>'+esc(heading)+'</h1>'+body;
@@ -41,7 +42,7 @@ async function request(path,body,session=true,retry=true){
  if(!ready)throw Error('Portal setup is incomplete.');
  const headers={apikey:publishableKey,'Content-Type':'application/json'};
  if(session&&jwt)headers.Authorization='Bearer '+jwt;
- const r=await fetch(projectURL+path,{method:'POST',headers,body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(25000)});
+ const r=await fetch(projectURL+path,{method:path==='/auth/v1/user'?'PUT':'POST',headers,body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(25000)});
  const data=await r.json().catch(()=>null);
  if(!r.ok){
  if(session&&r.status===401&&refreshToken&&retry){
@@ -52,6 +53,8 @@ async function request(path,body,session=true,retry=true){
  return request(path,body,true,false);
  }
  if(session&&r.status===401){reset();throw Error('Session expired. Sign in again to continue.')}
+ if(path.endsWith('grant_type=password')&&[400,401,422].includes(r.status))throw Error('Check your email and password. If you previously used email codes, select Set or reset password.');
+ if(path==='/auth/v1/user'&&[400,422].includes(r.status))throw Error('Choose a different password or restart email verification.');
  if(path==='/auth/v1/verify'&&[400,403,422].includes(r.status))throw Error('Invalid or expired code. Check the latest email or request another code.');
  throw Error(data?.code==='P0001'?data.message:r.status===429?'Too many attempts. Please wait before retrying.':'Request failed. Check your information and try again.');
  }
@@ -59,9 +62,40 @@ async function request(path,body,session=true,retry=true){
 }
 const rpc=(op,payload={})=>request('/rest/v1/rpc/bg_portal',{op,payload});
 function reset(){if(typeof moduleDrafts!=='undefined')moduleDrafts.forEach(d=>d.clear());refreshToken='';jwt='';email='';profile=null;login()}
+let flow='signin';
+const emailField=()=>'<label>Email address<input required type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="'+esc(email)+'" placeholder="you@example.com"></label>';
+const passField=(label,name,existing=false)=>'<label>'+label+'<input required type="password" name="'+name+'" autocomplete="'+(existing?'current-password':'new-password')+'" '+(existing?'':'minlength="12" maxlength="128"')+'></label>';
+const showPass='<label class="reveal"><input type="checkbox" id="reveal"> Show password</label>';
+function studentLogin(){
+ flow='signin';
+ studentEntry('Student sign in','<div class="switcher">New to BioGenivo? '+btn('signup','Sign up')+'</div>'+form('passwordLogin',emailField()+passField('Password','password',true)+showPass,'Sign in')+btn('recover','Set or reset password'));
+}
+function startEmail(mode){
+ flow=mode;
+ const signup=mode==='signup';
+ studentEntry(signup?'Create an account':'Set or reset password','<p>'+(signup?'Open to Liberians at home and abroad. Verify your email, create a password and complete a short application.':'Use the email you registered with. We’ll send a code to confirm it’s yours. Your coursework stays on the same account.')+'</p>'+form('otp',emailField(),'Send verification code')+btn('restart','Back to sign in'));
+}
+function setPasswordPage(){
+ studentEntry('Choose a password','<p>'+esc(email)+'</p><small>Use 12–128 characters. A unique passphrase works well.</small>'+form('passwordSave',passField('New password','password')+passField('Confirm password','repeat')+showPass,'Save password')+btn('logout','Cancel and sign out'));
+ $('nav').innerHTML='';
+}
+function choices(key,label,list,current){
+ return '<label>'+label+'<select name="'+key+'" required><option value="">Choose one</option>'+list.map(x=>'<option '+(x===current?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>';
+}
+function education(s={}){
+ return '<fieldset><legend>Education and experience</legend>'+choices('stage','Current role',['Secondary school','Undergraduate','Postgraduate','Graduate','Working professional','Independent learner','Other'],s.stage)+
+ '<label>University or institution <small>(optional)</small><input name="university" maxlength="120" autocomplete="organization" value="'+esc(s.university)+'" placeholder="e.g. University of Liberia"></label>'+
+ '<label>Field of study or professional background<input name="background" required minlength="2" maxlength="100" value="'+esc(s.background)+'" placeholder="e.g. Biology, nursing or computing"></label>'+
+ choices('experience','Bioinformatics experience',['New to bioinformatics','Some coursework','Practical experience','Advanced'],s.experience)+'</fieldset><small>Institute staff can see these details for enrolment and course planning. Leave out sensitive information.</small>';
+}
+function application(){
+ const counties=['Bomi','Bong','Gbarpolu','Grand Bassa','Grand Cape Mount','Grand Gedeh','Grand Kru','Lofa','Margibi','Maryland','Montserrado','Nimba','River Cess','River Gee','Sinoe','Liberian diaspora'];
+ view('Apply for enrolment','<p>Signed in as '+esc(email)+'. Staff review your application before you can begin.</p>'+form('apply','<fieldset><legend>About you</legend><label>Full name for your certificate<input name="name" autocomplete="name" required minlength="2" maxlength="80"></label>'+choices('connection','County in Liberia or diaspora',counties)+'</fieldset>'+education()+'<label class="reveal"><input type="checkbox" required name="liberian"> I confirm I am Liberian.</label><p>Staff can review your email, scores and submissions. Anyone with your certificate ID can check its status, date and initials. For corrections or deletion, contact biogenivo@gmail.com.</p>','Request enrolment'));
+}
+
 function login(){
  if(staffPage)return view('Administrator sign in','<div class="entry"><span class="eyebrow">Staff access</span><p>Use your registered email to receive a one-time code.</p>'+form('otp','<label>Email address<input name="email" type="email" required autocomplete="email" autocapitalize="none" spellcheck="false"></label>','Email my code')+'<small>Only designated administrators can open the dashboard. Reloading ends this session.</small></div>');
- if(ready)return studentEntry('Student sign in','<p>New here? Use your email to apply. Returning students can sign in with the same address.</p>'+form('otp','<label>Email address<input required type="email" name="email" placeholder="you@example.com" autocomplete="email" autocapitalize="none" spellcheck="false"></label>','Email a sign-in code')+'<small>Enrolment is open to Liberians at home and abroad, subject to staff approval. Your sign-in ends when you reload.</small>');
+ if(ready)return studentLogin();
  view('Student sign in','<p>Registration is closed.</p>');
  if(!ready)$('nav').innerHTML='';
 }
@@ -80,7 +114,7 @@ async function home(){
  profile=await rpc('me');
  const s=profile.student;
  if(profile.admin&&!s)return view('Staff account','<section><p>Use a separate student email for enrolment. Staff cannot approve their own application.</p>'+btn('queue','Open administration')+'</section>');
- if(!s)return view('Apply for enrolment',(profile.admin?'<section>Staff access enabled. '+btn('queue','Open administration')+'</section>':'')+form('apply','<p>Staff review applications from Liberians, including those in the diaspora. Approved learners can submit coursework. Once approved, you can study and submit responses in this portal.</p><label>Name for certificate<input name="name" required minlength="2" maxlength="80" autocomplete="name"></label><label>County in Liberia or diaspora<select name="connection" required><option value="">Choose one</option>'+['Bomi','Bong','Gbarpolu','Grand Bassa','Grand Cape Mount','Grand Gedeh','Grand Kru','Lofa','Margibi','Maryland','Montserrado','Nimba','River Cess','River Gee','Sinoe','Liberian diaspora'].map(c=>'<option>'+c+'</option>').join('')+'</select></label><label><input type="checkbox" required name="liberian"> I confirm I am Liberian.</label><p>Staff can see your application, email, scores and submitted coursework. Someone with your certificate ID can check its status, date and initials. Contact biogenivo@gmail.com for corrections or deletion requests.</p>','Request enrolment'));
+ if(!s)return application();
  if(s.status!=='approved')return view('Enrolment '+s.status,'<section><h2>'+esc(s.full_name)+'</h2><p>'+({pending:'Your application is awaiting staff approval. Return here to check your status.',declined:'Your application was declined. Contact the Institute if you need to correct your details.',suspended:'Your access is paused. Contact the Institute for assistance.'}[s.status]||'Review in progress.')+'</p><p>Contact biogenivo@gmail.com for help with your application. Never email identity documents.</p>'+btn('home','Refresh status')+'</section>');
  const m=s.completed+1;
  let body='<section class="course"><h2>'+title+'</h2><p>'+esc(s.full_name)+' · '+s.completed+' of 10 modules complete</p><progress aria-label="Modules completed" max="10" value="'+s.completed+'"></progress><p>Best final score '+(s.best==null?'pending':s.best+'/12')+'</p></section>';
@@ -97,10 +131,32 @@ async function home(){
 }
 async function queue(){
  const rows=await rpc('queue');
- view('Enrolment and assessment','<p>Confirm eligibility through your approved process before granting access. County and self-declaration alone do not verify citizenship.</p>'+btn('queue','Refresh')+(rows.map(r=>'<article><h2>'+esc(r.name)+'</h2><p>'+esc(r.email)+' · '+esc(r.connection)+'</p><p>'+esc(r.status)+' · '+r.completed+'/10 complete · '+(r.best==null?'No exam':r.best+'/12')+'</p><div class="actions">'+(r.status==='approved'?btn('suspend','Suspend',r.id):btn('approve','Approve eligibility',r.id))+(r.status==='pending'?btn('decline','Decline',r.id):'')+(r.submitted&&!r.code?btn('review','Review submissions',r.id):'')+(r.code?(r.revoked?'Revoked':btn('revoke','Revoke certificate',r.id)):'')+'</div></article>').join('')||'<p>No applications yet.</p>'));
+ view('Enrolment and assessment','<p>Confirm eligibility through your approved process before granting access. County and self-declaration alone do not verify citizenship.</p>'+btn('queue','Refresh')+(rows.map(r=>'<article><h2>'+esc(r.name)+'</h2><p>'+esc(r.email)+' · '+esc(r.connection)+'</p><p>'+[r.stage,r.university,r.background,r.experience].filter(Boolean).map(esc).join(' · ')+'</p><p>'+esc(r.status)+' · '+r.completed+'/10 complete · '+(r.best==null?'No exam':r.best+'/12')+'</p><div class="actions">'+(r.status==='approved'?btn('suspend','Suspend',r.id):btn('approve','Approve eligibility',r.id))+(r.status==='pending'?btn('decline','Decline',r.id):'')+(r.submitted&&!r.code?btn('review','Review submissions',r.id):'')+(r.code?(r.revoked?'Revoked':btn('revoke','Revoke certificate',r.id)):'')+'</div></article>').join('')||'<p>No applications yet.</p>'));
 }
 async function action(cmd,id,fd){
- if(['home','logout','verify','queue','read'].includes(cmd)&&!staffPage&&profile?.student&&$('work')?.value!==undefined&&$('work').value.trim()!==(profile.student.responses[profile.student.completed+1]||'').trim()&&!confirm('Leave without saving your response?'))return;
+ if(['home','logout','verify','queue','read','profile'].includes(cmd)&&!staffPage&&profile?.student&&$('work')?.value!==undefined&&$('work').value.trim()!==(profile.student.responses[profile.student.completed+1]||'').trim()&&!confirm('Leave without saving your response?'))return;
+ if(cmd==='signup'||cmd==='recover')return startEmail(cmd);
+ if(cmd==='passwordLogin'){
+   email=fd.get('email').trim();
+   const session=await request('/auth/v1/token?grant_type=password',{email,password:fd.get('password')},false);
+   if(!session?.access_token)throw Error('Sign-in incomplete.');
+   jwt=session.access_token;refreshToken=session.refresh_token;
+   try{return await home()}catch(e){reset();throw e}
+ }
+ if(cmd==='passwordSave'){
+   if(fd.get('password')!==fd.get('repeat'))throw Error('The passwords do not match.');
+   await request('/auth/v1/user',{password:fd.get('password')});
+   const changed=flow;
+   flow='signin';
+   view('Password saved',btn('home','Continue')+btn('logout','Sign out'));
+   await home();
+   $('notice').textContent=changed==='signup'?'Password saved. Your email is verified.':'Password saved. Use it the next time you sign in.';
+   return;
+ }
+ if(cmd==='profile'&&profile?.student){
+   const s=profile.student;
+   return view('My profile','<p>'+esc(s.full_name)+' · '+esc(email)+'</p>'+form('profileSave',education(s),'Save profile')+btn('home','Cancel'));
+ }
  if(cmd==='jump'){$(id)?.scrollIntoView();return}
  if(cmd==='catalogue'&&!jwt)return catalogueView();
  if(cmd==='read'&&Number(id)>0&&Number(id)<=profile.student.completed){
@@ -111,17 +167,31 @@ async function action(cmd,id,fd){
  if(cmd==='restart')return reset();
  if(cmd==='otp'||cmd==='resend'){
  if(cmd==='otp')email=fd.get('email').trim();
- await request('/auth/v1/otp',{email,create_user:!staffPage},false);
+ await request('/auth/v1/otp',{email,create_user:!staffPage&&flow==='signup'},false);
  if(staffPage)return view('Check your email','<div class="entry"><p>If registered, <strong>'+esc(email)+'</strong> will receive a code. Enter the newest code below.</p>'+form('code','<label>One-time code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required maxlength="10"></label>','Open dashboard')+btn('resend','Send another code')+btn('restart','Change email')+'</div>');
  return studentEntry('Check your email','<p>Enter the latest code sent to <strong>'+esc(email)+'</strong>. Check spam if it hasn’t arrived.</p>'+form('code','<label>One-time code<input required name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10"></label>','Continue')+btn('resend','Send another code')+btn('restart','Change email'));
  }
  if(cmd==='code'){
  const session=await request('/auth/v1/verify',{email,token:fd.get('code'),type:'email'},false);
  if(!session?.access_token)throw Error('Sign-in incomplete.');
- jwt=session.access_token;refreshToken=session.refresh_token;return home();
+ jwt=session.access_token;refreshToken=session.refresh_token;
+ if(!staffPage){
+   try{profile=await rpc('me')}catch(e){reset();throw e}
+   if(profile.admin)return home();
+   if(flow==='signup'&&profile.student){await home();$('notice').textContent='Your account already exists. Use Set or reset password after signing out.';return}
+   return setPasswordPage();
+ }
+ return home();
  }
  if(cmd==='logout'){try{await request('/auth/v1/logout?scope=local',{})}finally{reset()}return}
- if(cmd==='apply'){await rpc('apply',{name:fd.get('name'),connection:fd.get('connection'),liberian:fd.has('liberian')});return home()}
+ if(cmd==='apply'||cmd==='profileSave'){
+   const details=Object.fromEntries(['stage','university','background','experience'].map(k=>[k,fd.get(k).trim()]));
+   if(cmd==='apply')await rpc('apply',{...details,name:fd.get('name'),connection:fd.get('connection'),liberian:fd.has('liberian')});
+   else await rpc('profile',details);
+   await home();
+   if(cmd==='profileSave')$('notice').textContent='Profile saved.';
+   return;
+ }
  if(['draft','advance','submit','exam'].includes(cmd)){
  const module=profile.student.completed+1,text=$('work').value.trim();
  if(cmd==='advance'&&text.length<20)throw Error('Write at least 20 characters in the assessed response box.');
@@ -171,6 +241,9 @@ async function handle(cmd,id,fd){
  catch(e){$('notice').textContent=e.message||'Connection failed. Please retry.'}
  finally{if($('notice').textContent&&typeof setTimeout==='function')clearNotice=setTimeout(()=>{$('notice').textContent=''},6500);for(const el of activeControls)el.disabled=false;busy=false}
 }
+document.addEventListener('change',e=>{
+ if(e.target.id==='reveal')for(const input of e.target.form.querySelectorAll('input[autocomplete$="password"]'))input.type=e.target.checked?'text':'password';
+});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-cmd]');if(b)handle(b.dataset.cmd,b.dataset.id)});
 document.addEventListener('submit',e=>{e.preventDefault();if(!e.target.dataset.cmd)return;handle(e.target.dataset.cmd,null,new FormData(e.target))});
 if(window.addEventListener)window.addEventListener('pagehide',reset);

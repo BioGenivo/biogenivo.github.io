@@ -16,7 +16,10 @@ begin
  perform set_config('request.jwt.claim.sub',learner::text,true);
  assert not has_schema_privilege(current_user,'bg_school','USAGE');
  assert not has_function_privilege('anon','public.bg_portal(text,jsonb)','EXECUTE');
- perform public.bg_portal('apply','{"name":"Test Student","connection":"Bong","liberian":true}');
+ perform public.bg_portal('apply','{"name":"Test Student","connection":"Bong","liberian":true,"background":"Biology","stage":"Undergraduate","experience":"Some coursework"}');
+ perform public.bg_portal('profile','{"background":"Biology","university":"Test College","stage":"Undergraduate","experience":"Some coursework","status":"approved","completed":10}');
+ r:=public.bg_portal('me');
+ assert r#>>'{student,university}'='Test College' and r#>>'{student,status}'='pending' and r#>>'{student,completed}'='0';
  begin perform public.bg_portal('approve',target);assert false; exception when raise_exception then null; end;
  begin perform public.bg_portal('queue');assert false; exception when raise_exception then null; end;
  begin perform public.bg_portal('advance','{"module":1,"text":"This is a test submission."}');assert false; exception when raise_exception then null; end;

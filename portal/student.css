@@ -73,3 +73,11 @@
 .student #notice:not(:empty){position:fixed;bottom:12px;left:50%;transform:translateX(-50%);pointer-events:none;margin:0;z-index:2}
 @media(max-width:520px){.student nav{width:100%;justify-content:space-between}.student .lessonbar button{width:100%}#lesson .nb-code{padding:8px}#lesson .py-editor{font-size:16px}}
 @media print{.student #notice{display:none}}
+.student .reveal{font-size:.92rem;font-weight:400;display:flex;align-items:center;gap:8px}
+.student .reveal input{flex:none}
+.access .switcher{text-align:left;margin:0}
+.access .switcher button{width:auto;padding:4px 6px;font-weight:650;background:none;color:#183d3b;border:0;text-decoration:underline;font-weight:700}
+.student fieldset legend{color:#183d3b;font-size:1.12rem}
+.student form>small{display:block;margin:0 0 16px}
+.student select{max-width:100%}
+@media(max-width:520px){.student nav{flex-wrap:wrap;gap:0}.student nav button{font-size:13px;padding:4px}.access form{margin-top:12px}}
