@@ -95,7 +95,7 @@ function login(){
  view('Student sign in','<p>Registration is closed.</p>');
  if(!ready)$('nav').innerHTML='';
 }
-async function home(){
+async function home(study=false){
  if(!jwt)return login();
  if(staffPage){
    try{
@@ -112,6 +112,7 @@ async function home(){
  if(profile.admin&&!s)return view('Staff account','<section><p>Use a separate student email for enrolment. Staff cannot approve their own application.</p>'+btn('queue','Open administration')+'</section>');
  if(!s)return application();
  if(s.status!=='approved')return view('Enrolment '+s.status,'<section><h2>'+esc(s.full_name)+'</h2><p>'+({pending:'Your application is awaiting staff approval. Return here to check your status.',declined:'Your application was declined. Contact the Institute if you need to correct your details.',suspended:'Your access is paused. Contact the Institute for assistance.'}[s.status]||'Review in progress.')+'</p><p>Contact biogenivo@gmail.com for help with your application. Never email identity documents.</p>'+btn('home','Refresh status')+'</section>');
+ if(typeof dashboard==='function'&&(!study||s.submitted||profile.credential||s.completed>=10))return dashboard(s);
  const m=s.completed+1;
  let body='<section class="course"><h2>'+title+'</h2><p>'+esc(s.full_name)+' · '+s.completed+' of 10 modules complete</p><progress aria-label="Modules completed" max="10" value="'+s.completed+'"></progress><p>Best final score '+(s.best==null?'pending':s.best+'/12')+'</p></section>';
  body+='<details class="outline"><summary>Course outline · 10 modules</summary>'+moduleTitles.map((name,i)=>i<s.completed?btn('read','✓ '+(i+1)+'. '+name,i+1):'<p>'+(i+1)+'. '+name+(i===s.completed?' · '+(s.submitted?'In review':'Current'):'')+'</p>').join('')+'</details>';
@@ -131,6 +132,7 @@ async function queue(){
 }
 async function action(cmd,id,fd){
  if(['home','logout','verify','queue','read','profile'].includes(cmd)&&!staffPage&&profile?.student&&$('work')?.value!==undefined&&$('work').value.trim()!==(profile.student.responses[profile.student.completed+1]||'').trim()&&!confirm('Leave without saving your response?'))return;
+ if(cmd==='study'&&jwt)return home(true);
  if(cmd==='landing'&&!jwt)return landing();
  if(cmd==='preview'&&!jwt){
    view('Try a lesson','<p>Module 1 preview · Sign in to save assessed work.</p><div id="lesson"></div><section id="lessonEnd"><h2>Ready to save your progress?</h2>'+btn('signup','Sign up')+btn('home','Student sign in')+'</section>');
@@ -203,9 +205,9 @@ async function action(cmd,id,fd){
  if(cmd==='draft'){profile.student.responses[module]=text;$('notice').textContent='Draft saved to your account.';return}
  if(cmd==='exam'){
  const result=await rpc('exam',{module,answers:exam.map((_,i)=>fd.get('q'+i))});
- await home();$('notice').textContent='Attempt score '+result.points+'/12. '+(result.points>=9?'Passed. Submit your report when ready.':'Review the notebooks and retry.');return;
+ await home(true);$('notice').textContent='Attempt score '+result.points+'/12. '+(result.points>=9?'Passed. Submit your report when ready.':'Review the notebooks and retry.');return;
  }
- await home();
+ await home(cmd==='advance');
  if(cmd==='advance')$('notice').textContent='Module '+module+' saved. You can now start Module '+(module+1)+'.';
  return;
  }

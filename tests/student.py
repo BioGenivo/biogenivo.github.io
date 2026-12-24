@@ -58,12 +58,13 @@ with sync_playwright() as pw:
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),t
   def click(t):p.get_by_role('button',name=t,exact=True).click()
   check('Learn bioinformatics')
-  assert p.locator('.labart').evaluate('img=>img.naturalWidth')>0
+  p.screenshot(path='/tmp/start'+str(width)+'.png')
+  assert p.locator('.gatebox img').evaluate('img=>img.naturalWidth')>0
   click('Try a lesson')
   click('Start lesson →')
   p.locator('#nb-section-1').wait_for()
   click('Back to Institute')
-  click('Sign in')
+  click('Sign in with email')
   check('Student sign in')
   click('Courses')
   check('Course catalogue')
@@ -122,6 +123,10 @@ with sync_playwright() as pw:
   s=state['student']
   s['status']='approved'
   click('Refresh status')
+  check('0 of 10 modules complete')
+  assert p.locator('.unit').count()==10
+  p.screenshot(path='/tmp/dash'+str(width)+'.png')
+  click('Begin course →')
   for m in range(1,11):
    check('Module '+str(m)+' of 10')
    assert p.locator('#lesson .notebook-paper').count()==1 and p.locator('.py-editor').count()>0
@@ -152,6 +157,7 @@ with sync_playwright() as pw:
     click('Save draft')
     check('Draft saved')
     click('My learning')
+    click('Continue module')
     assert p.input_value('#work').startswith('Sample')
    if m<10:click('Submit and continue')
   for i in range(12):p.locator('[name=q'+str(i)+']').first.check()
@@ -162,8 +168,9 @@ with sync_playwright() as pw:
   s['completed']=10
   state['credential']=dict(code=code,issued='2026-12-24',revoked=False)
   click('Check decision')
-  p.locator('.outline summary').click()
-  p.locator('.outline button').first.click()
+  check('You earned your certificate!')
+  p.screenshot(path='/tmp/award'+str(width)+'.png')
+  p.locator('.unit button').first.click()
   check('Submitted response')
   p.locator('button[data-cmd=home]').last.click()
   click('View certificate')

@@ -4,18 +4,69 @@ const icons=[
 'M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3z M12 7v14',
 'M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16',
 'M8 15l-1 7 5-3 5 3-1-7 M19 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M9 9l2 2 4-4'];
+const paths=[icons[0],icons[1],'M3 20h18M5 17V9h3v8zm6 0V4h3v13zm6 0v-5h3v5z','M4 3c0 10 16 8 16 18M20 3c0 10-16 8-16 18M6 6h12M6 18h12M9 10h6M9 14h6','M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',icons[2],'M4 21v-2a8 6 0 0 1 16 0v2M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0','M3 5h18v14H3zM3 6l9 7 9-7'];
+const glyph=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" class="glyph"><path d="'+paths[i]+'"/></svg>';
+const learningStages=['Foundations','Python','Data tools','Genomics','Project','Certificate'];
+const milestones=[0,2,3,5,9,10];
+function track(count,mini=false){
+ return '<div class="milestones">'+learningStages.map((name,i)=>{
+ const style=count>=milestones[i+1]?'done':count>=milestones[i]?'now':'later';
+ const inner='<b>'+glyph(i)+'</b><span>'+name+'</span>';
+ return mini?'<div class="stage '+style+'">'+inner+'</div>':'<button class="stage '+style+'" type="button" data-cmd="jump" data-id="'+(i===5?'award':'unit'+(milestones[i]+1))+'">'+inner+'</button>';
+ }).join('')+'</div>';
+}
 function landing(){
  view('BioGenivo Institute','');
- $('nav').innerHTML=btn('catalogue','Courses')+btn('verify','Verify')+btn('home','Sign in');
- $('main').innerHTML=`<div class="welcome"><div class="hero"><div class="heroText">
- <div class="kicker">BioGenivo Institute · Liberia</div>
- <h1>Learn bioinformatics<br><em>by doing.</em></h1>
- <p>Explore DNA, run Python and interpret biological data in guided notebooks. Built for Liberian learners, from your first line of code to your final research project.</p>
- <div class="actions">${btn('signup','Get started →')}${btn('preview','Try a lesson')}</div>
- </div>${laptop}</div>
- <div class="pathway"><div class="kicker">Featured course</div><h2>${title}</h2><p>Beginner · Self-paced · 10 modules</p>
- <div class="pathcards">${[['Explore the science','See how DNA and RNA carry information.'],['Practise with Python','Change an example and compare the results.'],['Earn a certificate','Pass the assessment and submit your project for review.']].map(([name,copy],i)=>`<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg><h3>${name}</h3><p>${copy}</p></div>`).join('')}</div>
- ${btn('catalogue','Explore the course outline →')}</div></div>`;
+ $('nav').innerHTML='';
+ $('main').innerHTML=`<div class="gate">
+ <div class="gateleft"><div class="gatebox">
+ <h1><img src="../assets/institute.svg" alt="BioGenivo Institute"></h1>
+ <p>Learn bioinformatics with hands-on Python notebooks and real-world questions from Liberia.</p>
+ ${btn('home','Sign in with email')}${btn('preview','Try a lesson')}
+ <div>New to BioGenivo? ${btn('signup','Sign up')}</div></div>
+ <div class="gatefoot">${btn('catalogue','Courses')} · ${btn('verify','Verify certificate')}<br>Student access for Liberians at home and abroad</div></div>
+ <div class="gateart" aria-hidden="true">
+ <svg class="trail" viewBox="0 0 500 780" preserveAspectRatio="xMidYMid slice"><path d="M-35 72C130 8 203 257 90 175S339 -26 395 148S323 379 449 358S452 226 387 352S553 706 344 696S72 585 76 695S329 779 348 582"/></svg>
+ ${[1,3,0,5,2].map(i=>glyph(i)).join('')}
+ <div class="device"><div class="display"><div class="mockbar">BioGenivo <span>My learning</span></div>
+ <strong>Applied Bioinformatics and Genomics</strong>${track(2,true)}
+ <div class="miniunits">${moduleTitles.slice(0,4).map((name,i)=>'<div><small>0'+(i+1)+'</small><strong>'+name+'</strong><div class="cover cover'+(i+1)+'"></div><b>'+(i<2?'Review':'Start module')+'</b></div>').join('')}</div></div><div class="base"></div></div>
+ </div></div>`;
+}
+const desc=[
+'Read a DNA sequence and calculate its GC content.',
+'Follow the path from DNA to RNA and protein.',
+'Use Python to study rice leaf measurements.',
+'Find a reference sequence and record its version.',
+'Interpret ambiguous letters in biological records.',
+'Compare alignment identity and query coverage.',
+'Assess the depth and breadth of sequencing reads.',
+'Compare RNA measurements across rice plants.',
+'Connect specimen records from two school gardens.',
+'Audit the garden archive and submit a research brief.'];
+function dashboard(s){
+ const n=s.completed,cert=profile.credential,valid=cert&&!cert.revoked;
+ const menu=(action,icon,name,id='')=>'<button data-cmd="'+action+'" data-id="'+id+'">'+glyph(icon)+name+'</button>';
+ const side=menu('home',0,'My learning')+menu('profile',6,'My profile')+menu('jump',4,'Submissions','history')+menu('jump',5,'Certificate','award')+menu('verify',3,'Verify certificate')+'<a href="mailto:biogenivo@gmail.com">'+glyph(7)+'Contact</a>';
+ const cards=moduleTitles.map((name,i)=>{
+  const done=i<n,current=i===n&&!s.submitted,draft=!!s.responses[i+1],review=i===n&&s.submitted;
+  const status=done?'Completed':review?'In review':current?(draft?'In progress':'Up next'):'Locked';
+  return `<article id="unit${i+1}" class="unit ${current?'current':''}"><div class="unitnum"><span>${String(i+1).padStart(2,'0')}</span><small>${status}</small></div><h3>${name}</h3><p>${desc[i]}</p><div class="cover cover${i+1}"></div>
+  ${done?btn('read','Review module',i+1):current?btn('study',draft?'Continue module':'Start module'):(review?btn('home','Check decision'):'<small>Complete module '+i+' to unlock</small>')}</article>`;
+ }).join('');
+ const award=valid?`<div><span class="kicker">Congratulations</span><h2>You earned your certificate!</h2><p>Your project has been approved. Open your certificate to print or save a PDF.</p>${btn('certificate','View certificate')}</div><div class="miniCert">${glyph(5)}<h3>BioGenivo Institute</h3>Certificate of completion<strong>${esc(s.full_name)}</strong>${title}<small>Issued ${esc(cert.issued)}</small></div>`:
+ '<div><h2>Certificate</h2><p>'+(cert?'Certificate revoked. Contact the Institute for help.':s.submitted?'Project submitted for staff review.':'Complete all ten modules, score at least 9/12 and receive staff approval for your final project.')+'</p></div>'+glyph(5);
+ view('My learning','');
+ $('nav').innerHTML='<span class="who">'+glyph(6)+esc(s.full_name)+'</span>'+btn('logout','Sign out');
+ $('main').innerHTML=`<div class="workspace"><aside class="rail">${side}</aside><div class="journey">
+ <div class="dashhead"><div><span class="kicker">My learning</span><h1>${title}</h1></div>${valid?btn('jump','See achievement','award'):n===10?'':s.submitted?btn('jump','Review status','award'):btn('study',n||s.responses[1]?'Resume course →':'Begin course →')}</div>
+ <div class="stats"><span>${n} of 10 modules complete</span><span>${s.best==null?'Self-paced':'Best score '+s.best+'/12'}</span></div>
+ ${track(n)}
+ ${s.submitted||cert?'<section id="award" class="award">'+award+'</section>':''}
+ <div class="modules">${cards}</div>
+ <section id="history"><h2>Submissions</h2>${Object.entries(s.responses).filter(([i])=>Number(i)<=n||s.submitted).map(([i,t])=>'<details><summary>Module '+Number(i)+' · '+moduleTitles[i-1]+'</summary><pre>'+esc(t)+'</pre></details>').join('')||'Your submitted responses will appear here.'}</section>
+ ${!s.submitted&&!cert?'<section id="award" class="award">'+award+'</section>':''}
+ </div></div>`;
 }
 function lessonFigure(m){
  const ink='#183d3b',teal='#287365',mint='#a6d7c8',light='#deece8';
