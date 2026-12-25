@@ -174,7 +174,7 @@ A specimen tag identifies the plant sample. Ask which garden has a higher share 
 Check each occurrence of A02. Count an identical repeat once. If the same ID has different links, flag the conflict for review before deciding which record to keep.
 For each garden, divide the linked specimen count by the total number of unique specimens. Then pool the counts across gardens. Explain why equal linked counts can yield different percentages.
 Suppose one previously unlinked specimen gains a valid link. Keep the garden totals fixed and update only the linked count. Compare your new result with the original finding.
-Write four to six sentences covering your question, the duplicate check, the garden percentages and a limitation. Save your brief, score at least 9 out of 12 and submit for staff review.
+A short research brief connects a result to its evidence. Start with the main finding, explain how you counted the records and state one limit on what you can conclude.
 `.trim().split('\n\n').map(group=>group.split('\n'));
 const comparisons=[[5,7],[1,4,5],[4],[4],[2,3,5],[1,4],[2,3,5],[2,3,5],[2,4],[4]];
 function teach(host,m){
@@ -230,11 +230,4 @@ function teach(host,m){
    if(cells.length)section.append(practice);
    section.append(notes);
  });
- if(m===1){
-   const quiz=sections[7], extra=document.createElement('details');
-   extra.innerHTML='<summary>Recap and sources</summary>';
-   const recap=quiz.querySelectorAll('h3')[1];
-   while(recap&&recap.nextSibling)extra.append(recap.nextSibling);
-   if(recap)recap.replaceWith(extra);
- }
 }

@@ -60,7 +60,7 @@ function dashboard(s){
  const menu=(action,icon,name,id='')=>'<button data-cmd="'+action+'" data-id="'+id+'">'+glyph(icon)+name+'</button>';
  const side=menu('home',0,'My learning')+menu('profile',6,'My profile')+menu('jump',4,'Submissions','history')+menu('jump',5,'Certificate','award')+menu('verify',3,'Verify certificate')+'<a href="mailto:biogenivo@gmail.com">'+glyph(7)+'Contact</a>';
  const cards=moduleTitles.map((name,i)=>{
-  const done=i<n,current=i===n&&!s.submitted,draft=!!s.responses[i+1],review=i===n&&s.submitted;
+  const done=i<n,current=i===n&&!s.submitted,draft=!!s.responses[i+1]||(current&&s.section_done>0),review=i===n&&s.submitted;
   const status=done?'Completed':review?'In review':current?(draft?'In progress':'Up next'):'Locked';
   return `<article id="unit${i+1}" class="unit ${current?'current':''}"><div class="unitnum"><span>${String(i+1).padStart(2,'0')}</span><small>${status}</small></div><h3>${name}</h3><p>${desc[i]}</p><div class="cover cover${i+1}"></div>
   ${done?btn('read','Review module',i+1):current?btn('study',draft?'Continue module':'Start module'):(review?btn('home','Check decision'):'<small>Complete module '+i+' to unlock</small>')}</article>`;
@@ -70,7 +70,7 @@ function dashboard(s){
  view('My learning','');
  $('nav').innerHTML='<span class="who">'+glyph(6)+esc(s.full_name)+'</span>'+btn('logout','Sign out');
  $('main').innerHTML=`<div class="workspace"><aside class="rail">${side}</aside><div class="journey">
- <div class="dashhead"><div><span class="kicker">My learning</span><h1>${title}</h1></div>${valid?btn('jump','See achievement','award'):n===10?'':s.submitted?btn('jump','Review status','award'):btn('study',n||s.responses[1]?'Resume course →':'Begin course →')}</div>
+ <div class="dashhead"><div><span class="kicker">My learning</span><h1>${title}</h1></div>${valid?btn('jump','See achievement','award'):n===10?'':s.submitted?btn('jump','Review status','award'):btn('study',n||s.section_done||s.responses[1]?'Resume course →':'Begin course →')}</div>
  <div class="stats"><span>${n} of 10 modules complete</span><span>${s.best==null?'4 weeks · Self-paced':'Best score '+s.best+'/12'}</span></div>
  ${track(n)}
  ${s.submitted||cert?'<section id="award" class="award">'+award+'</section>':''}
@@ -133,7 +133,7 @@ function lessonFigure(m){
  return `<figure class="concept"><div class="kicker">Visual guide · ${String(m).padStart(2,'0')}</div><h3>${q}</h3><svg role="img" aria-label="${q}" viewBox="0 0 360 154">${art}</svg><details><summary>${tip}</summary><p>${answer}</p></details></figure>`;
 }
 
-// Keep every cell mounted so moving between sections preserves edits and quiz answers.
+// Keep every cell mounted so moving between sections preserves edits.
 function lessonSteps(host,m){
  const paper=host.querySelector('article'),aside=host.querySelector('aside');
  const sections=[...paper.querySelectorAll(':scope > section')];
@@ -169,11 +169,22 @@ function lessonSteps(host,m){
  const full=window.matchMedia('(min-width:900px)');
  const sync=()=>menu.open=full.matches;
  sync();
+ const active=!!host.dataset.module;
+ const total=sections.length;
+ const done=()=>active?profile.student.section_done||0:0;
+ const resume=()=>Math.min(done()+1,total);
  function select(i,move=true){
    if(i===steps.length){
      const target=$('assessment')||$('lessonEnd');
-     if(target)target.scrollIntoView();
+     if(target){target.focus({preventScroll:true});target.scrollIntoView()}
      return;
+   }
+   if(!steps[i])return;
+   if(active){
+     $('stepCount').textContent=done()+' of '+total+' sections finished';
+     for(const [n,b] of [...aside.children].entries()){
+       if(n)b.querySelector('span').textContent=n<=done()?'✓':String(n+1).padStart(2,'0');
+     }
    }
    if(i!==0)header.querySelector("video")?.pause();
    steps.forEach((s,n)=>s.hidden=n!==i);
@@ -181,13 +192,23 @@ function lessonSteps(host,m){
    menu.querySelector('summary').textContent='Lesson contents · '+(i+1)+' / '+steps.length;
    if(!full.matches)menu.open=false;
    const last=i===steps.length-1;
-   const next=last?($('assessment')?'Assessed response':$('lessonEnd')?'Finish preview':''):i===0?'Start lesson':'Next section';
-   controls.innerHTML=(i?'<button type="button" class="alt" data-step="'+(i-1)+'">← Back</button>':'')+(next?'<button type="button" data-step="'+(i+1)+'">'+next+' →</button>':'');
+   const next=last?($('assessment')?'Open assessment':$('lessonEnd')?'Finish preview':''):i===0?'Start lesson':'Next section';
+   let forward=next?'<button type="button" data-step="'+(i+1)+'">'+next+' →</button>':'';
+   if(active&&i>0&&!profile.assessment){
+     if(i===done()+1)forward=btn('finishSection',last?'Finish module reading':'Finish section →',i);
+     else if(i>done()+1)forward='<button type="button" data-step="'+resume()+'">Finish section '+resume()+' first</button>';
+   }
+   controls.innerHTML=(i?'<button type="button" class="alt" data-step="'+(i-1)+'">← Back</button>':'')+forward;
    if(move){paper.tabIndex=-1;paper.focus({preventScroll:true});host.scrollIntoView({block:'start'})}
  }
  host.addEventListener('click',e=>{
    const b=e.target.closest('[data-step]');
    if(b)select(Number(b.dataset.step));
  });
- select(0,false);
+ host.showProgress=()=>{
+   if(profile.assessment){select(total,false);select(total+1)}
+   else select(resume());
+ };
+ select(active&&done()&&!profile.assessment?resume():0,false);
+ if(active&&profile.assessment)$('stepCount').innerHTML=btn('jump','Open assessment','assessment');
 }
