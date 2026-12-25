@@ -202,14 +202,14 @@ body:has(.gate){background:white}
 .cover10{background-position:99% 100%}
 /* Signed-in course */
 .student:has(.workspace) header{padding:9px 3%;border-top:4px solid #183d3b}
-.who,.rail button,.rail a{display:flex;align-items:center;gap:10px}
+.who,.workspace .rail button,.workspace .rail a{display:flex;align-items:center;gap:10px}
 .who{border-right:1px solid #ccdcd8;padding-right:18px;font-size:.93rem;overflow-wrap:anywhere}
 .student main:has(.workspace){width:100%;margin:0}
 .workspace{display:grid;grid-template-columns:clamp(204px,17%,260px) minmax(0,1fr);min-height:90vh}
-.rail{background:white;border-right:1px solid #dfebe7;padding:24px 12px}
-.rail button,.rail a{width:100%;border:none;background:none;color:#455a58;margin:4px 0;font-size:.94rem;text-decoration:none;padding:14px;text-align:left}
-.rail button:first-child{background:#dfefea;color:#184a43;font-weight:650}
-.rail a{border-top:1px solid #d8e7e3;margin-top:18px;padding-top:22px}
+.workspace .rail{background:white;border-right:1px solid #dfebe7;padding:24px 12px}
+.workspace .rail button,.workspace .rail a{width:100%;border:none;background:none;color:#455a58;margin:4px 0;font-size:.94rem;text-decoration:none;padding:14px;text-align:left}
+.workspace .rail button:first-child{background:#dfefea;color:#184a43;font-weight:650}
+.workspace .rail a{border-top:1px solid #d8e7e3;margin-top:18px;padding-top:22px}
 .journey{width:min(91%,1120px);margin:36px auto}
 .dashhead,.stats,.unitnum{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .dashhead h1{font-size:clamp(24px,2.4vw,34px);margin:6px 0}
@@ -236,16 +236,16 @@ body:has(.gate){background:white}
 .unit .cover{margin:auto 0 12px}
 .unit>small{min-height:54px;display:grid;place-items:center;text-align:center}
 .unit button[data-cmd=read]{background:white;color:#183d3b}
-.award{display:flex;gap:28px;align-items:center;justify-content:space-between}
-.award>.glyph{width:50px;height:50px;color:#658c84}
+.workspace .award{display:flex;gap:28px;align-items:center;justify-content:space-between}
+.workspace .award>.glyph{width:50px;height:50px;color:#658c84}
 .miniCert{text-align:center;font:1rem Georgia,serif;border:4px double #8aaba4;padding:22px;flex:1;min-width:43%;background:#f8fbfa}
 .miniCert strong,.miniCert small{display:block;margin:12px 0}
 .miniCert strong{font-size:1.6rem}
 @media(max-width:1060px){.modules{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){
 .workspace{display:block}
-.rail{display:flex;overflow:auto;padding:4px 10px;border-bottom:1px solid #dce7e3}
-.rail button,.rail a{width:auto;flex:none;white-space:nowrap;font-size:.86rem;padding:8px 10px;margin:0;border:none}
+.workspace .rail{display:flex;overflow:auto;padding:4px 10px;border-bottom:1px solid #dce7e3}
+.workspace .rail button,.workspace .rail a{width:auto;flex:none;white-space:nowrap;font-size:.86rem;padding:8px 10px;margin:0;border:none}
 .journey{margin-top:20px}
 .student:has(.workspace) nav{width:auto}
 .who{max-width:40vw;font-size:.83rem}
@@ -262,7 +262,7 @@ body:has(.gate){background:white}
 .modules{grid-template-columns:1fr}
 .journey .stage{font-size:.8rem}
 .journey .stage span{font-size:.76em;letter-spacing:-.03em}
-.award{flex-direction:column;align-items:stretch}
+.workspace .award{flex-direction:column;align-items:stretch}
 .who .glyph{display:none}
 .who{padding-right:6px}
 .dashhead button{width:100%}
@@ -355,15 +355,15 @@ body:has(.gate){background:white}
 #lesson .investigate details{background:transparent;padding:0;margin:12px 0 0;border:none}
 #lesson .investigate summary{margin:0}
 #lesson .investigate p{margin-top:6px}
-.student main:has(.award){max-width:1080px;width:94%}
+.student main:has(> .paper.award){max-width:1080px;width:94%}
 .student .paper.award{border:none;padding:0;border-radius:0;box-shadow:0 6px 24px #183d3b16}
-.award>svg{width:100%;height:auto;display:block}
+.paper.award>svg{width:100%;height:auto;display:block}
 @page awardpage{size:A4 landscape;margin:0}
 @media print{
- .student main:has(.award),.student main:has(.award) .award{page:awardpage;max-width:none;width:100%;padding:0;margin:0;box-shadow:none}
- .student main:has(.award)>:not(.award){display:none!important}
+ .student main:has(> .paper.award),.student main:has(> .paper.award) .award{page:awardpage;max-width:none;width:100%;padding:0;margin:0;box-shadow:none}
+ .student main:has(> .paper.award)>:not(.award){display:none!important}
  .student:has(.award){min-height:0;margin:0;padding:0}
- .student .award>svg{max-height:99vh}
+ .student .paper.award>svg{max-height:99vh}
 }
 #lesson .lessonmap{margin:14px 0 8px;font-size:.93rem}
 #lesson .lessonmap div{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
