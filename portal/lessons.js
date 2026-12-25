@@ -44,4 +44,5 @@ function drawLesson(m){
  });
  mountNotebook(m-1);
  lessonSteps(host,m);
+ teach(host,m);
 }

@@ -313,3 +313,22 @@ body:has(.gate){background:white}
 .signPanel{margin-top:12px}
 .gateleft:has(.signPanel){padding-block:16px 6px}
 }
+
+/* Section comparisons and on-demand microlectures */
+#lesson .investigate{padding:clamp(12px,3vw,24px);background:#eff7f4;border:1px solid #d2e6df;border-radius:14px;line-height:1.5}
+#lesson .investigate h4{font-size:1.15rem;line-height:1.3;margin:8px 0 16px;color:#183d3b}
+#lesson .investigate p{margin:14px 0 0}
+#lesson .switches{display:flex;gap:6px;flex-wrap:wrap}
+#lesson .switches button{flex:auto;font-size:.93rem;font-weight:600;padding:9px;min-height:44px;border:1px solid #99b5ae;color:#183d3b;background:white}
+#lesson .switches [aria-pressed=true]{background:#183d3b;color:white;border-color:#183d3b}
+#lesson .diagram{background:white;border-radius:10px;margin-top:12px;padding:14px 8px;font-size:.89rem;text-align:center}
+#lesson .diagram svg{display:block;width:min(100%,425px);margin:6px auto;fill:#183d3b;font-size:15px;font-weight:600}
+#lesson .process,#lesson .strand>div{display:flex;gap:3px;justify-content:center;margin:8px 0;align-items:center}
+#lesson .strand b,#lesson .strand mark,#lesson .process b{background:#e1efe9;border-radius:5px;padding:9px 0;flex:1;max-width:44px;font:600 clamp(13px,2vw,18px) monospace}
+#lesson .strand mark{background:#22685e;color:white;text-decoration:underline}
+#lesson .process b{max-width:none;font:600 .88rem/1.3 system-ui;padding:10px 3px;overflow-wrap:anywhere}
+#lesson .microclip video{display:block;width:100%;aspect-ratio:16/9;margin-top:10px;background:#183d3b;border-radius:8px}
+#lesson .microclip p,#lesson .notebook-header>p{font-size:.88rem}
+#lesson .notebook-cell>details,#lesson .microclip{margin:12px 0 0}
+#lesson .notebook-cell>details:not([open]) summary,#lesson .microclip:not([open]) summary{margin:0}
+@media(max-width:500px){#lesson .process{flex-direction:column}#lesson .process span{transform:rotate(90deg)}#lesson .process b{width:95%}#lesson .strand>div{gap:1px}}
