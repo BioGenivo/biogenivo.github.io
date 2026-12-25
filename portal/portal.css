@@ -21,3 +21,75 @@
 .staff .reveal input{width:20px;min-height:20px}
 .staff .entry button{margin:5px 0}
 .staff input{font-size:16px;min-width:0}
+
+/* Enrolment and staff records */
+main:has(.roster){width:min(94%,1160px);margin:clamp(20px,4vw,46px) auto}
+main:has(.roster)>h1{margin:0;font-size:clamp(1.55rem,3vw,2.1rem)}
+.roster{--line:#d7e3df;--ink:#183d3b;--sub:#516960;--pale:#e7f1ed;--accent:#18685b}
+.roster button{font-size:14px;font-weight:600;min-height:44px;border-radius:7px}
+.roster .rosterTop,.roster .pager,.roster .tools,.roster .groups{display:flex;align-items:center;gap:12px}
+.roster .rosterTop,.roster .pager{justify-content:space-between;color:var(--sub)}
+.roster .rosterTop{margin:0 0 18px}
+.rosterTop button,.pager button,.roster button[data-cmd=backRoster]{background:white;color:var(--ink);border-color:#bbd0c9}
+.roster .groups{gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.roster .groups button{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--line);color:var(--sub);margin:0;padding:9px 15px}
+.roster .groups button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.roster .groups b{background:var(--pale);color:var(--ink);min-width:23px;padding:2px 6px;border-radius:15px;font-size:12px}
+.roster .directory,.roster .record section{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 12px #173d3405;overflow:hidden}
+.roster .tools{padding:18px;flex-wrap:wrap}
+.roster .tools input,.roster .tools select{margin:0;height:46px;font-size:16px;border-color:#becfc9;min-width:0;border-radius:7px}
+.roster .tools input{flex:1 1 300px}
+.roster .tools select{width:auto;max-width:100%}
+.roster table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;table-layout:fixed}
+.roster th,.roster td{padding:15px 18px;vertical-align:middle;border-block:1px solid var(--line);overflow-wrap:anywhere}
+.roster th{background:#f2f7f5;font-size:12px;color:#45615a;padding-block:12px;letter-spacing:.025em}
+.roster th:first-child{width:29%}
+.roster th:last-child{width:147px}
+.roster td:last-child,.roster th:last-child{text-align:right}
+.roster td strong,.roster td small{display:block}
+.roster td strong{color:var(--ink);font-size:15px}
+.roster td small{font-size:13px;margin-top:3px}
+.roster progress{display:block;width:min(125px,100%);height:9px;margin-top:4px;accent-color:var(--accent)}
+.roster .badge{display:inline-block;padding:4px 10px;border-radius:16px;font-weight:600;font-size:12px;background:#edf1f3;color:#435564}
+.roster .positive{background:#e3f5eb;color:#1c614c}
+.roster .waiting{background:#fbefd8;color:#80571d}
+.roster td button{background:var(--pale);color:var(--ink);border-color:transparent;margin:0;padding:9px 13px}
+.roster tbody tr:hover{background:#f8fbfa}
+.roster .pager{padding:12px 18px;min-height:50px}
+.roster .pager button{margin:0 0 0 6px;padding:8px 12px}
+.roster .empty{text-align:center;padding:34px 10px;color:var(--sub);border-block:1px solid var(--line);margin:0}
+.roster .record{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin-top:14px}
+.roster .record section{margin:0 0 16px}
+.roster .record h2{font-size:21px;margin-bottom:10px}
+.roster dt{color:var(--sub);font-size:13px;padding-top:11px}
+.roster dd{margin:0;border-bottom:1px solid var(--line);padding:3px 0 10px;font-weight:550}
+.roster dl{margin-bottom:0}
+.roster .record button{margin:6px 8px 0 0}
+.roster .record .badge+button{display:block;margin-top:16px}
+.roster .record :is([data-cmd=suspend],[data-cmd=decline],[data-cmd=revoke]){color:#913d37;background:white;border-color:#dbbcb9}
+.roster button:hover{box-shadow:0 0 0 2px #9bc2ba}
+@media(max-width:850px){
+.roster .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
+.roster .tools input,.roster .tools select:only-of-type{grid-column:1/-1}
+.roster .tools select{font-size:16px;padding:6px;width:100%}
+.roster table,.roster tbody,.roster tr,.roster td{display:block;width:100%}
+.roster thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.roster tr{border-top:1px solid var(--line);padding:14px 15px}
+.roster td{padding:4px 0;border:none}
+.roster td:not(:first-child,:last-child){display:grid;grid-template-columns:42% 1fr;gap:2px 10px;align-items:start;justify-items:start}
+.roster td:not(:first-child,:last-child)::before{content:attr(data-label);font-size:13px;color:var(--sub)}
+.roster td progress,.roster td small{grid-column:2}
+.roster td button{width:100%;margin-top:6px}
+.roster .pager{border-top:1px solid var(--line);padding:10px;flex-wrap:wrap}
+.roster .record{grid-template-columns:1fr;gap:0}
+}
+@media(max-width:620px){
+.roster .groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.roster .groups button{padding:8px;gap:4px;justify-content:space-between;font-size:13px}
+.roster .rosterTop{font-size:14px;margin:6px 0 14px}
+.roster .record button{width:100%}
+.staff header{padding:10px 3%;gap:6px}
+.staff header img{width:132px}
+.staff nav{gap:4px}
+.staff nav button{font-size:14px;padding:7px}
+}
