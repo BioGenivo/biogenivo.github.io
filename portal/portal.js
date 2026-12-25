@@ -19,8 +19,8 @@ const moduleTitles=['Introduction to Bioinformatics','Molecular Biology and Geno
 
 function studentEntry(heading,content){
  if(staffPage)return view(heading,'<div class="entry">'+content+'</div>');
- view(heading,'');
- $('main').innerHTML='<div class="intro"><div><span class="kicker">Liberia · Student portal</span><h2>'+title+'</h2><p>Full tuition scholarship · 4 weeks · Self-paced</p></div>'+(typeof laptop==='string'?laptop:'')+'</div><div class="access"><h1>'+heading+'</h1>'+content+'</div>';
+ if(typeof landing==='function')return landing(heading,content);
+ return view(heading,content);
 }
 let jwt='',email='',profile=null,busy=false,refreshToken='';
 const btn=(cmd,label,id='')=>'<button type="button" data-cmd="'+cmd+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';
@@ -341,8 +341,8 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-cmd]');if(b)handle(b.dataset.cmd,b.dataset.id)});
 document.addEventListener('submit',e=>{e.preventDefault();if(!e.target.dataset.cmd)return;handle(e.target.dataset.cmd,null,new FormData(e.target))});
 if(window.addEventListener)window.addEventListener('pagehide',reset);
-login();
-if(!staffPage&&ready){
+if(staffPage||!ready||typeof landing!=='function')login();
+else{
  if(location.hash==='#verify'||location.hash.startsWith('#verify/')){action('verify');if(location.hash.length>8)handle('lookup',location.hash.slice(8))}
  else if(location.hash==='#catalogue'||location.hash==='#apply')catalogueView();
  else if(location.hash==='#notebook')action('preview');

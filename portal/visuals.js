@@ -1,5 +1,4 @@
 'use strict';
-const laptop='<img class="labart" alt="Laptop showing a DNA sequence analysis" src="../assets/learning.webp">';
 const icons=[
 'M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3z M12 7v14',
 'M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16',
@@ -15,16 +14,17 @@ function track(count,mini=false){
  return mini?'<div class="stage '+style+'">'+inner+'</div>':'<button class="stage '+style+'" type="button" data-cmd="jump" data-id="'+(i===5?'award':'unit'+(milestones[i]+1))+'">'+inner+'</button>';
  }).join('')+'</div>';
 }
-function landing(){
+function landing(heading='',content=''){
+ // Keep the logo, laptop and footer mounted while the left panel changes.
+ if(!$('gatePanel')){
  view('BioGenivo Institute','');
  $('nav').innerHTML='';
  $('main').innerHTML=`<div class="gate">
  <div class="gateleft"><div class="gatebox">
  <h1><img src="../assets/institute.svg" alt="BioGenivo Institute"></h1>
- <p class="programme">${title}</p><p>Learn bioinformatics with hands-on Python notebooks and real-world questions from Liberia.</p><strong>Full tuition scholarship · 4 weeks · Self‑paced</strong>
- ${btn('home','Sign in with email and password')}${btn('preview','Try a lesson')}
- <div>New to BioGenivo? ${btn('signup','Create an account')}</div></div>
- <div class="gatefoot">${btn('catalogue','Courses')} · ${btn('verify','Verify certificate')}<br>Student access for Liberians at home and abroad<div class="bg-social" role="group" aria-label="Follow BioGenivo"><a href="https://www.instagram.com/biogenivo?lqvp=ZDI4M2Fxb3BuM2oy" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.7" r="1.25"/></svg>Instagram</a><a href="https://www.linkedin.com/company/biogenivo/" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2.1"/><path d="M3 9h4v12H3zm6.5 0h3.7v1.6a4.2 4.2 0 0 1 3.8-2c3.3 0 4.3 2.1 4.3 5.5V21h-4v-6.3c0-1.5-.2-2.8-1.9-2.8-1.8 0-2 1.4-2 2.8V21H9.5z"/></svg>LinkedIn</a><a href="https://www.facebook.com/share/1DggmrZXG4/" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.87v-7H8v-2.9h2.4V9.8c0-2.6 1.5-4 3.9-4 .9 0 1.8.1 2.3.2v2.6h-1.4c-1.2 0-1.6.7-1.6 1.6V12h2.8l-.5 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg>Facebook</a></div></div></div>
+ <p class="programme">${title}</p>
+ <div id="gatePanel"></div></div>
+ <div class="gatefoot"><span id="gateHome"></span><span id="gateLinks">${btn('catalogue','Courses')} · ${btn('verify','Verify certificate')}</span><br>Student access for Liberians at home and abroad<div class="bg-social" role="group" aria-label="Follow BioGenivo"><a href="https://www.instagram.com/biogenivo?lqvp=ZDI4M2Fxb3BuM2oy" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.7" r="1.25"/></svg>Instagram</a><a href="https://www.linkedin.com/company/biogenivo/" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2.1"/><path d="M3 9h4v12H3zm6.5 0h3.7v1.6a4.2 4.2 0 0 1 3.8-2c3.3 0 4.3 2.1 4.3 5.5V21h-4v-6.3c0-1.5-.2-2.8-1.9-2.8-1.8 0-2 1.4-2 2.8V21H9.5z"/></svg>LinkedIn</a><a href="https://www.facebook.com/share/1DggmrZXG4/" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.87v-7H8v-2.9h2.4V9.8c0-2.6 1.5-4 3.9-4 .9 0 1.8.1 2.3.2v2.6h-1.4c-1.2 0-1.6.7-1.6 1.6V12h2.8l-.5 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg>Facebook</a></div></div></div>
  <div class="gateart" aria-hidden="true">
  <svg class="trail" viewBox="0 0 500 780" preserveAspectRatio="xMidYMid slice"><path d="M-35 72C130 8 203 257 90 175S339 -26 395 148S323 379 449 358S452 226 387 352S553 706 344 696S72 585 76 695S329 779 348 582"/></svg>
  ${[1,3,0,5,2].map(i=>glyph(i)).join('')}
@@ -32,6 +32,17 @@ function landing(){
  <strong>Applied Bioinformatics and Genomics</strong>${track(2,true)}
  <div class="miniunits">${moduleTitles.slice(0,4).map((name,i)=>'<div><small>0'+(i+1)+'</small><strong>'+name+'</strong><div class="cover cover'+(i+1)+'"></div><b>'+(i<2?'Review':'Start module')+'</b></div>').join('')}</div></div><div class="base"></div></div>
  </div></div>`;
+ }
+ const panel=$('gatePanel');
+ panel.className=heading?'signPanel':'welcome';
+ panel.innerHTML=heading?'<h2 tabindex="-1">'+esc(heading)+'</h2>'+content:`<p>Learn bioinformatics with hands-on Python notebooks and real-world questions from Liberia.</p><strong>Full tuition scholarship · 4 weeks · Self‑paced</strong>
+ ${btn('home','Sign in with email and password')}${btn('preview','Try a lesson')}
+ <div>New to BioGenivo? ${btn('signup','Create an account')}</div>`;
+ $('gateHome').innerHTML=heading&&!jwt?btn('landing','Home')+' · ':'';
+ $('gateLinks').hidden=!!jwt;
+ $('notice').textContent='';
+ window.scrollTo(0,0);
+ if(heading)panel.querySelector('h2').focus({preventScroll:true});
 }
 const desc=[
 'Read a DNA sequence and calculate its GC content.',
