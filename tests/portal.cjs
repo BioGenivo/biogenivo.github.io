@@ -24,7 +24,12 @@ const student={full_name:'<Student>',status:'approved',completed:0,best:null,res
  await ctx.home();
  assert.match(el.main.innerHTML,new RegExp('data-module="'+(i+1)+'"'));
  assert(!el.main.innerHTML.includes('<Student>'));
- assert.equal(el.main.innerHTML.includes('Grade assessment')||el.main.innerHTML.includes('Save and grade'),i===9);
+ assert(!el.main.innerHTML.includes('id="work"'));
+ assert(!el.main.innerHTML.includes('Save and grade'));
+ response.assessment={prompt:'Example prompt',items:i===9?Array(4).fill(['Example',['A','B','C']]):null};
+ await ctx.home();
+ assert(el.main.innerHTML.includes('Example prompt'));
+ assert.equal((el.main.innerHTML.match(/<legend>/g)||[]).length,i===9?4:0);
  }
  el.work.value='A saved project draft';
  await ctx.action('draft');
@@ -55,9 +60,5 @@ const student={full_name:'<Student>',status:'approved',completed:0,best:null,res
  assert.match(el.result.textContent,({valid:/Valid/,revoked:/Revoked/,unknown:/No matching/})[status]);
  assert(!calls.at(-1)[2].Authorization);
  }
- const old=vm.runInNewContext(read('institute/module10.js')+';finalItems');
- assert.equal(JSON.stringify(old.map(q=>q.slice(0,2))),run('JSON.stringify(exam)'));
- const key=read('supabase/migrations/20261224134924_institute_portal.sql').match(/array\[('[0-2]'(?:,'[0-2]')+)\]/)[1].replace(/'/g,'');
- assert.equal(old.map(q=>q[2]).join(','),key);
- console.log('Portal interface checks passed with simulated responses. Exam key matches 12 questions.');
+ console.log('Passed 10 locked and released assessment checks.');
 })().catch(e=>{console.error(e);process.exitCode=1});

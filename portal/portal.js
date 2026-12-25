@@ -4,17 +4,6 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const staffPage=document.body?.classList.contains('staff')===true;
 const ready=/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(projectURL)&&/^sb_publishable_[\w-]+$/.test(publishableKey);
 const title='Applied Bioinformatics and Genomics';
-const prompts=[
-'What does GC content measure, and what can it tell you about a sample?',
-'Explain why two cells with the same DNA can produce different RNA levels.',
-'What happens to a mean when a missing observation is recorded as zero?',
-'Give a versioned transcript identifier and explain why the version matters.',
-'What does N mean in a DNA record and in a protein record?',
-'Compare percent identity with query coverage using the classroom hits.',
-'How can two regions have equal mean depth and different breadth?',
-'Explain how the collection schedule limits the rice study conclusion.',
-'Report the combined specimen link percentage for the two gardens in Module 9 and one limitation.',
-'Submit the Module 10 research brief. Include the unit, duplicate handling, both garden percentages, sensitivity check and a limitation.'];
 const moduleTitles=['Introduction to Bioinformatics','Molecular Biology and Genomics','Python for Life Sciences','Biological Databases','DNA and Protein Analysis','Alignment and BLAST','Next-Generation Sequencing','Transcriptomics','Applications in Liberia','Final Project and Assessment'];
 
 function studentEntry(heading,content){
@@ -96,6 +85,12 @@ function login(){
  view('Student sign in','<p>Registration is closed.</p>');
  if(!ready)$('nav').innerHTML='';
 }
+function assessmentMarkup(s,m,task){
+ const passed=s.best>=9;
+ let html='<section class="assessed" id="assessment" tabindex="-1"><span class="kicker">Module '+m+' · Required</span><h2>'+(m===10?'Short project brief':'One quick question')+'</h2>'+(s.feedback?'<p>Reviewer feedback</p><pre>'+esc(s.feedback)+'</pre>':'')+'<label for="work">'+esc(task.prompt)+'</label><textarea id="work" rows="'+(m===10?5:3)+'" maxlength="4000">'+esc(s.responses[m])+'</textarea><small>'+(m===10?'At least 100 characters.':'One sentence is enough. Use at least 20 characters.')+' Save your draft before leaving.</small><div class="actions">'+btn('draft','Save draft')+(m<10?btn('advance','Submit and continue'):passed?btn('submit','Submit project for review'):'')+'</div></section>';
+ if(m===10&&!passed)html+=form('exam','<h2>Final check</h2><p>Answer 3 of 4 correctly to pass. Each question is worth 3 points. You can try again.</p>'+task.items.map(([q,choices],i)=>'<fieldset><legend>'+(i+1)+'. '+esc(q)+'</legend>'+choices.map((a,j)=>'<label><input type="radio" required name="q'+i+'" value="'+j+'"> '+esc(a)+'</label>').join('')+'</fieldset>').join(''),'Save and grade');
+ return html;
+}
 async function home(study=false){
  if(!jwt)return login();
  if(staffPage){
@@ -120,8 +115,8 @@ async function home(study=false){
  if(profile.credential)body+='<section>'+ (profile.credential.revoked?'Certificate revoked.':btn('certificate','View certificate'))+'</section>';
  else if(s.submitted)body+='<section>Project submitted for staff review. '+btn('home','Check decision')+'</section>';
  else{
- body+='<div class="lessonbar"><span class="kicker">Module '+m+' of 10</span>'+btn('jump','Go to assessed response','assessment')+'</div><div id="lesson" data-module="'+m+'"></div><section class="assessed" id="assessment"><span class="kicker">Module '+m+' · Required</span><h2>Assessed response</h2>'+(s.feedback?'<p>Reviewer feedback</p><pre>'+esc(s.feedback)+'</pre>':'')+'<label for="work">'+prompts[m-1]+'</label><textarea id="work" rows="7" maxlength="4000">'+esc(s.responses[m])+'</textarea><small>Minimum '+(m===10?100:20)+' characters for submission. Save before leaving this page.</small><div class="actions">'+btn('draft','Save draft')+(m<10?btn('advance','Submit and continue'):s.best>=9?btn('submit','Submit project for review'):'')+'</div></section>';
- if(m===10)body+=form('exam','<h2>Final assessment</h2><p>Pass with 9 of 12. Grading also saves your draft. Your best result counts.</p>'+exam.map(([q,choices],i)=>'<fieldset><legend>'+(i+1)+'. '+esc(q)+'</legend>'+choices.map((a,j)=>'<label><input type="radio" required name="q'+i+'" value="'+j+'"> '+esc(a)+'</label>').join('')+'</fieldset>').join(''),'Save and grade');
+ body+='<div class="lessonbar"><span class="kicker">Module '+m+' of 10</span><span id="stepCount"></span></div><div id="lesson" data-module="'+m+'"></div><div id="endWork"></div>';
+ if(profile.assessment)body=body.replace('<div id="endWork"></div>','<div id="endWork">'+assessmentMarkup(s,m,profile.assessment)+'</div>');
  }
  body+=Object.entries(s.responses).filter(([i])=>Number(i)<=s.completed||s.submitted).map(([i,t])=>'<details><summary>Module '+Number(i)+' response</summary><pre>'+esc(t)+'</pre></details>').join('');
  view('My learning',body);
@@ -269,16 +264,30 @@ async function action(cmd,id,fd){
    if(cmd==='profileSave')$('notice').textContent='Profile saved.';
    return;
  }
+ if(cmd==='finishSection'){
+   const host=$('lesson'),s=profile.student,module=s.completed+1;
+   const progress=await rpc('finish_section',{module,step:Number(id)});
+   if(host!==$('lesson'))return;
+   s.section_done=progress.done;
+   if(progress.assessment){
+     profile.assessment=progress.assessment;
+     $('endWork').innerHTML=assessmentMarkup(s,module,progress.assessment);
+   }
+   host.showProgress();
+   return;
+ }
  if(['draft','advance','submit','exam'].includes(cmd)){
+ if(!profile.assessment)throw Error('Finish the lesson first.');
  const module=profile.student.completed+1,text=$('work').value.trim();
  if(cmd==='advance'&&text.length<20)throw Error('Write at least 20 characters in the assessed response box.');
  if(cmd==='advance'&&text.length>=20&&!confirm('Submit this response? You can read it later, but cannot edit it after submission.'))return;
+ if(cmd==='submit'&&text.length<100)throw Error('Write at least 100 characters in the brief.');
  if(cmd==='submit'&&!confirm('Send this report and your responses to staff for review?'))return;
  await rpc(cmd==='exam'?'draft':cmd,{module,text});
  if(cmd==='draft'){profile.student.responses[module]=text;$('notice').textContent='Draft saved to your account.';return}
  if(cmd==='exam'){
- const result=await rpc('exam',{module,answers:exam.map((_,i)=>fd.get('q'+i))});
- await home(true);$('notice').textContent='Attempt score '+result.points+'/12. '+(result.points>=9?'Passed. Submit your report when ready.':'Review the notebooks and retry.');return;
+ const result=await rpc('exam',{module,answers:profile.assessment.items.map((_,i)=>fd.get('q'+i))});
+ await home(true);$('assessment')?.scrollIntoView();$('notice').textContent='Attempt score '+result.points+'/12. '+(result.points>=9?'Passed. Submit your report when ready.':'Review the notebooks and retry.');return;
  }
  await home(cmd==='advance');
  if(cmd==='advance')$('notice').textContent='Module '+module+' saved. You can now start Module '+(module+1)+'.';
@@ -296,7 +305,7 @@ async function action(cmd,id,fd){
  }
  if(cmd==='review'){
  const s=await rpc('review',{id});
- return view('Review coursework',btn('manage','← Student record',id)+'<p>'+esc(s.full_name)+' · '+s.best+'/12</p>'+Object.entries(s.responses).sort(([a],[b])=>a-b).map(([n,t])=>'<article><h2>Module '+Number(n)+'</h2><p>'+prompts[n-1]+'</p><pre>'+esc(t)+'</pre></article>').join('')+'<section><p>Confirm that all nine responses address the prompts and the final brief explains duplicate handling, both proportions, the sensitivity check and a limitation.</p><input type="hidden" id="revision" value="'+esc(s.revision)+'">'+btn('issue','Approve work and issue certificate',id)+'<label>Revision request<textarea maxlength="1000" id="feedback"></textarea></label>'+btn('return','Return for revision',id)+'</section>');
+ return view('Review coursework',btn('manage','← Student record',id)+'<p>'+esc(s.full_name)+' · '+s.best+'/12</p>'+Object.entries(s.responses).sort(([a],[b])=>a-b).map(([n,t])=>'<article><h2>Module '+Number(n)+'</h2><p>'+esc(s.prompts?.[n-1]||'Submitted response')+'</p><pre>'+esc(t)+'</pre></article>').join('')+'<section><p>Review each response against the question assigned. Accept earlier equivalent coursework. Check duplicate handling, both garden percentages and one limitation in the brief.</p><input type="hidden" id="revision" value="'+esc(s.revision)+'">'+btn('issue','Approve work and issue certificate',id)+'<label>Revision request<textarea maxlength="1000" id="feedback"></textarea></label>'+btn('return','Return for revision',id)+'</section>');
  }
  if(['approve','suspend','decline','return','issue','revoke'].includes(cmd)){
  const row=roster?.rows.find(r=>r.id===id);

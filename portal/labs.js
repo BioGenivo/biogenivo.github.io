@@ -144,7 +144,7 @@ function notebookGuide(host,m){
  const lab=host.querySelector('.lab');
  const guide=document.createElement('div');
  guide.className='lessonmap';
- guide.innerHTML='<b>In this notebook</b> · '+sections.length+' sections · Python 3<div><button type="button" data-step="1">Start reading</button><button type="button" data-step="'+firstStep+'" data-practice>Try Python</button><button type="button" data-step="'+sections.length+'">'+(m===10?'Research brief':'Knowledge check')+'</button></div>';
+ guide.innerHTML='<b>In this notebook</b> · '+sections.length+' sections · Python 3<div><button type="button" data-step="1">Start reading</button><button type="button" data-step="'+firstStep+'" data-practice>Try Python</button></div>';
  lab.before(guide);
  guide.querySelector('[data-practice]').onclick=()=>{
    cells[0].parentElement.open=true;

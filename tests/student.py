@@ -39,12 +39,21 @@ with sync_playwright() as pw:
     elif op=='profile':
      assert a['university']=='Sample University'
      s.update(a)
+    elif op=='finish_section':
+     assert a['step']==s.get('section_done',0)+1
+     s['section_done']=a['step']
+     if a['step']==[7,5,6,5,6,6,6,7,7,5][s['completed']]:
+      state['assessment']={'prompt':'Test prompt','items':[['Check',['A','B','C']]]*4}
+     result={'done':a['step'],'assessment':state.get('assessment')}
     elif op in ['advance','draft','submit']:
      s['responses'][str(a['module'])]=a['text']
-     if op=='advance':s['completed']+=1
+     if op=='advance':
+      s['completed']+=1
+      s['section_done']=0
+      state.pop('assessment')
      if op=='submit':s['submitted']=True
     elif op=='exam':
-     assert len(a['answers'])==12
+     assert len(a['answers'])==4
      s['best']=9
      result={'points':9}
     else:raise ValueError(op)
@@ -144,6 +153,7 @@ with sync_playwright() as pw:
    assert p.locator('.microclip video').is_visible()
    total=p.locator('aside [data-step]').count()
    for step in range(1,total):
+    assert p.locator('#work,#assessment,form[data-cmd=exam]').count()==0
     p.locator('.turn button:not(.alt)').click()
     assert p.locator('.notebook-cell:visible').count()==1
     if step<=p.locator('.shortread').count():
@@ -155,6 +165,9 @@ with sync_playwright() as pw:
      p.locator('.choices button').first.click()
      assert p.locator('.answer').inner_text()
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,m,step)
+   assert p.locator('#work').count()==0
+   click('Finish module reading')
+   p.wait_for_selector('#work')
    if m==1:
     if width<900:p.locator('#lesson summary').first.click()
     p.locator('aside [data-step="4"]').click()
@@ -163,11 +176,6 @@ with sync_playwright() as pw:
     if width<900:p.locator('#lesson summary').first.click()
     p.locator('aside [data-step="0"]').click()
     p.screenshot(path='/tmp/notebook'+str(width)+'.png')
-   if 1<m<10:
-    for q in range(5):p.locator('#lesson [name=q'+str(q)+']').first.check()
-    p.locator('#lesson form button').click()
-    check('of 5 correct')
-   click('Go to assessed response')
    p.fill('#work','Sample classroom response. '*5)
    if m==1:
     click('Save draft')
@@ -176,7 +184,7 @@ with sync_playwright() as pw:
     click('Continue module')
     assert p.input_value('#work').startswith('Sample')
    if m<10:click('Submit and continue')
-  for i in range(12):p.locator('[name=q'+str(i)+']').first.check()
+  for i in range(4):p.locator('[name=q'+str(i)+']').first.check()
   click('Save and grade')
   check('Attempt score')
   click('Submit project for review')

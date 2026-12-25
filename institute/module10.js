@@ -1,22 +1,8 @@
-const finalItems=[
- ['Which detail helps a classmate retrieve the exact reference transcript?',['A screenshot of the first search result','The database and versioned accession','The gene symbol alone'],1,'A versioned accession identifies the sequence revision.'],
- ['What does N mean in a standard protein sequence?',['Asparagine','An unresolved DNA base','A stop signal'],0,'The protein alphabet uses N for asparagine.'],
- ['What is the observed mean of 6, 10 and one missing measurement?',['5.33','16','8'],2,'The two observed values sum to 16.'],
- ['A specimen appears twice after merging two exports. What should you check first?',['Which file is larger','Whether both rows refer to the same specimen and agree','Which row was last'],1,'Check the unit of observation and resolve conflicts before counting.'],
- ['GC among resolved bases of AGCNT is what percentage?',['50%','40%','60%'],0,'Two of the four resolved bases are G or C.'],
- ['A perfect alignment covers 20 of 100 query positions. What does it establish?',['All 100 positions match','Both molecules have the same function','The 20 aligned positions match'],2,'The remaining 80 positions are outside this alignment.'],
- ['Depths are 0, 1, 3 and 4. What fraction reaches at least 2×?',['75%','50%','100%'],1,'Two of four positions reach the threshold.'],
- ['A sunlit mean of 16 is compared with a shaded reference mean of 8. What is the log₂ fold change?',['1','2','−1'],0,'The ratio is two and its base-2 logarithm is one.'],
- ['All shaded leaves were measured in the morning and all sunlit leaves at noon. What limits a causal claim?',['Equal sample sizes','The units are the same','Collection time varies with light condition'],2,'The effects of time and light cannot be separated here.'],
- ['Which value represents an absent report?',['A confirmed zero','A missing value','The mean of other reports'],1,'No report was received to establish a count.'],
- ['One garden has 1 of 2 records linked and another has 8 of 10. What share of all records is linked?',['75%','65%','90%'],0,'Nine of twelve records have links.'],
- ['Which conclusion fits a fictional classroom archive?',['It estimates national biodiversity','It proves which garden is healthier','It describes the records in this exercise'],2,'The archive has no population sampling basis.']
-];
 function moduleTen(){
  const cell=moduleTwoCell;
  const sections=[
  ['Set your research question',`<p>Two fictional school gardens in Liberia have combined their plant specimen catalogues. A coordinator wants to know which garden has a higher proportion of specimens linked to a sequence record. A colleague counts four linked rows in Garden A and three in Garden B. Does that settle the question?</p>
- <p><strong>Your task</strong> is to audit the catalogue, calculate the proportions and write a short recommendation. Then complete a 12-question assessment covering the notebook series.</p>
+ <p><strong>Your task</strong> is to audit the catalogue, calculate the proportions and write a short recommendation.</p>
  <p>Use only the invented archive below. One row is an export entry. Each specimen has a unique code across both gardens. A dash means the archive contains no recorded link. The labels R1 to R6 are fictional references.</p>
  <pre>Garden  Specimen  Link
 A       A01       R1
@@ -59,7 +45,7 @@ print("Garden average", (60 + 75) / 2)`,'Specimen percentage 66.7\nGarden averag
 a = 100 * revised_a / 5
 b = 100 * 3 / 4
 print("A minus B in percentage points", a - b)`,'A minus B in percentage points -15.0')+`<details><summary>Interpret the change</summary><p>With four links, A reaches 80% and leads by five percentage points. One corrected record reverses the comparison. A useful recommendation is to check the missing links against source records before prioritising one garden.</p></details>`],
- ['Plan your research brief',`<p>Write four to six sentences in the assessed response box below. Identify the source, explain how you counted unique specimens and give both fractions and percentages. Separate the hypothetical change from the original result. State one limitation and a recommendation.</p><p>Save your report, score at least 9 out of 12 and submit your work for staff review. The Institute issues a certificate after approval.</p>`]
+ ['Plan your research brief',`<p>A clear brief separates the observed result from a hypothetical correction. State the counts behind each percentage. A missing link means only that the record lacks a documented connection.</p>`]
  ];
  return '<div class="notebook-layout"><aside class="sidebar notebook-index"><small>Project contents</small>'+sections.map(([t],i)=>'<a href="#notebook/10" onclick="jumpNotebook(\'project'+i+'\');return false">'+(i+1)+'. '+t+'</a>').join('')+'</aside><article class="notebook-paper"><div class="notebook-header"><span class="course-label">Module 10 · Online notebook</span><h2>Final Practical Research Project</h2><p>60–90 minutes · Applied Bioinformatics and Genomics</p><p>Audit a fictional plant archive, write a research brief and complete your final assessment. Each Python cell runs independently. Example outputs are available without loading Python.</p></div>'+sections.map(([t,b],i)=>'<section class="notebook-cell" id="project'+i+'"><h3>'+(i+1)+'. '+t+'</h3>'+b+'</section>').join('')+'</article></div>';
 }
