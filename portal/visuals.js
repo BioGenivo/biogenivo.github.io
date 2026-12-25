@@ -99,7 +99,7 @@ function lessonFigure(m){
  tip='Compare the highlighted bases';answer='The RNA matches this coding strand except that U takes the place of T. The other DNA strand serves as the template.';break;
  case 3:
  q='Should a missing measurement count as zero?';
- art=[12.5,14,null,15.5].map((n,i)=>label(54+i*84,144,'A0'+(i+1))+box(30+i*84,120-(n||1)*5,48,(n||1)*5,n?teal:mint)+label(54+i*84,108-(n||1)*5,n?n+' cm':'Missing',12)).join('');
+ art=[12.5,14,null,15.5].map((n,i)=>label(54+i*84,144,'A0'+(i+1))+(n?box(30+i*84,120-n*5,48,n*5,teal):"")+label(54+i*84,108-(n||1)*5,n?n+' cm':'Missing',12)).join('');
  tip='Find the average length';answer='Three leaves were measured. Divide 42 cm by 3 to get 14 cm. Dividing by 4 would incorrectly treat A03 as zero.';break;
  case 4:
  q='Which part identifies the exact sequence version?';
@@ -175,6 +175,7 @@ function lessonSteps(host,m){
      if(target)target.scrollIntoView();
      return;
    }
+   if(i!==0)header.querySelector("video")?.pause();
    steps.forEach((s,n)=>s.hidden=n!==i);
    [...aside.children].forEach((b,n)=>b.setAttribute('aria-current',n===i?'step':'false'));
    menu.querySelector('summary').textContent='Lesson contents · '+(i+1)+' / '+steps.length;
