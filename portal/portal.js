@@ -58,7 +58,7 @@ async function request(path,body,session=true,retry=true){
  return data;
 }
 const rpc=(op,payload={})=>request('/rest/v1/rpc/bg_portal',{op,payload});
-function reset(){if(typeof moduleDrafts!=='undefined')moduleDrafts.forEach(d=>d.clear());refreshToken='';jwt='';email='';profile=null;login()}
+function reset(){roster=null;if(typeof moduleDrafts!=='undefined')moduleDrafts.forEach(d=>d.clear());refreshToken='';jwt='';email='';profile=null;login()}
 let flow='signin';
 const emailField=()=>'<label>Email address<input required type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="'+esc(email)+'" placeholder="you@example.com"></label>';
 const passField=(label,name,existing=false)=>'<label>'+label+'<input required type="password" name="'+name+'" autocomplete="'+(existing?'current-password':'new-password')+'" '+(existing?'':'minlength="12" maxlength="128"')+'></label>';
@@ -127,10 +127,78 @@ async function home(study=false){
  view('My learning',body);
  if(!profile.credential&&!s.submitted&&typeof drawLesson==='function')drawLesson(m);
 }
+const groups={pending:'Pending',approved:'Approved',suspended:'Suspended',declined:'Declined'};
+let roster=null;
+function rosterState(rows){
+ return {rows,group:rows.some(r=>r.status==='pending')?'pending':'approved',query:'',page:0,sort:'recent',filter:'all'};
+}
+function outcome(r){
+ return r.code?(r.revoked?'Revoked':'Certified'):r.submitted?'Review due':r.completed||r.best!=null?'In progress':'Not started';
+}
+function pill(label){
+ return '<span class="badge '+(label==='Certified'||label==='Approved'?'positive':label==='Review due'||label==='Pending'?'waiting':'')+'">'+esc(label)+'</span>';
+}
+function tableContent(){
+ const {group,query,sort,filter,rows}=roster;
+ const terms=query.trim().toLowerCase().split(/\s+/);
+ const matches=rows.filter(r=>r.status===group&&(filter==='all'||outcome(r)===filter)&&terms.every(t=>
+ [r.name,r.email,r.connection,r.university,r.background].some(v=>String(v||'').toLowerCase().includes(t))));
+ if(sort==='name')matches.sort((a,b)=>a.name.localeCompare(b.name));
+ if(sort==='progress')matches.sort((a,b)=>b.completed-a.completed);
+ const size=12;
+ roster.page=Math.min(Math.max(0,roster.page),Math.max(0,Math.ceil(matches.length/size)-1));
+ const start=roster.page*size;
+ const info=group==='pending'||group==='declined';
+ const labels=info?['Student','County / diaspora','Institution','Background','Actions']:['Student','County / diaspora','Progress','Assessment','Actions'];
+ const empty=!rows.length?'No applications yet.':query||filter!=='all'?'No matches. Try another search or filter.':'No '+groups[group].toLowerCase()+' students.';
+ const result=matches.slice(start,start+size).map(r=>{
+ const cells=['<strong>'+esc(r.name)+'</strong><small>'+esc(r.email)+'</small>',esc(r.connection),
+ info?esc(r.university||'Not provided'):'<span>'+Number(r.completed)+' / 10 modules</span><progress aria-label="Modules complete" max="10" value="'+Number(r.completed)+'"></progress>',
+ info?esc(r.background||'Not provided'):pill(outcome(r))+(r.best==null?'':'<small>Best score '+Number(r.best)+'/12</small>'),
+ '<button type="button" data-cmd="manage" data-id="'+esc(r.id)+'" aria-label="'+(group==='pending'?'Review ':'Manage ')+esc(r.name)+'">'+(group==='pending'?'Review':'Manage')+' →</button>'];
+ return '<tr>'+cells.map((v,i)=>'<td data-label="'+labels[i]+'">'+v+'</td>').join('')+'</tr>';
+ }).join('');
+ return (matches.length?'<table aria-label="'+groups[group]+' students"><thead><tr>'+labels.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+result+'</tbody></table>':'<p class="empty">'+empty+'</p>')+
+ '<div class="pager"><small role="status">'+(matches.length?(start+1)+'–'+Math.min(start+size,matches.length)+' of '+matches.length:'0 results')+'</small><div>'+(start?btn('rosterPage','Previous',roster.page-1):'')+(start+size<matches.length?btn('rosterPage','Next',roster.page+1):'')+'</div></div>';
+}
+function showRoster(){
+ const {rows,group,filter,sort,query}=roster;
+ const options=(list,choice)=>Object.entries(list).map(([k,v])=>'<option value="'+k+'"'+(k===choice?' selected':'')+'>'+v+'</option>').join('');
+ const tabs=Object.entries(groups).map(([key,label])=>'<button type="button" data-cmd="group" data-id="'+key+'" aria-pressed="'+(key===group)+'">'+label+' <b>'+rows.filter(r=>r.status===key).length+'</b></button>').join('');
+ const details=group==='approved'||group==='suspended';
+ const filters=Object.fromEntries(['Not started','In progress','Review due','Certified','Revoked'].map(v=>[v,v]));
+ view('Enrolment and assessment','<div class="roster"><div class="rosterTop"><span>'+title+'</span>'+btn('queue','Refresh')+'</div>'+
+ '<div class="groups" role="group" aria-label="Enrolment status">'+tabs+'</div>'+
+ '<div class="directory"><div class="tools"><input type="search" aria-label="Search students" id="findStudent" placeholder="Search name, email, county or school" autocomplete="off" value="'+esc(query)+'">'+
+ (details?'<select id="filterResults" aria-label="Assessment filter">'+options({all:'All assessments',...filters},filter)+'</select>':'')+
+ '<select id="sortResults" aria-label="Sort students">'+options({recent:'Last updated',name:'Name A–Z',...(details?{progress:'Most progress'}:{})},sort)+'</select></div>'+
+ '<div id="rosterRows">'+tableContent()+'</div></div></div>');
+}
 async function queue(){
  const rows=await rpc('queue');
- view('Enrolment and assessment','<p>Confirm eligibility through your approved process before granting access. County and self-declaration alone do not verify citizenship.</p>'+btn('queue','Refresh')+(rows.map(r=>'<article><h2>'+esc(r.name)+'</h2><p>'+esc(r.email)+' · '+esc(r.connection)+'</p><p>'+[r.stage,r.university,r.background,r.experience].filter(Boolean).map(esc).join(' · ')+'</p><p>'+esc(r.status)+' · '+r.completed+'/10 complete · '+(r.best==null?'No exam':r.best+'/12')+'</p><div class="actions">'+(r.status==='approved'?btn('suspend','Suspend',r.id):btn('approve','Approve eligibility',r.id))+(r.status==='pending'?btn('decline','Decline',r.id):'')+(r.submitted&&!r.code?btn('review','Review submissions',r.id):'')+(r.code?(r.revoked?'Revoked':btn('revoke','Revoke certificate',r.id)):'')+'</div></article>').join('')||'<p>No applications yet.</p>'));
+ if(roster)roster.rows=rows;else roster=rosterState(rows);
+ showRoster();
 }
+function manageStudent(r){
+ const fields=[['Email',r.email],['County or diaspora',r.connection],['Institution',r.university],['Education / work',r.stage],['Background',r.background],['Bioinformatics experience',r.experience]];
+ const active=r.status==='approved',pending=r.status==='pending';
+ let controls=active?btn('suspend','Suspend access',r.id):btn('approve',pending?'Approve eligibility':r.status==='suspended'?'Restore access':'Approve application',r.id);
+ if(pending)controls+=btn('decline','Decline application',r.id);
+ const grades=r.submitted&&!r.code&&active?btn('review','Review submissions',r.id):'';
+ const award=r.code&&!r.revoked?btn('revoke','Revoke certificate',r.id):'';
+ view('Student record','<div class="roster">'+btn('backRoster','← Back to '+groups[r.status])+
+ '<div class="record"><section><h2>'+esc(r.name)+'</h2>'+pill(groups[r.status])+'<dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v||'Not provided')+'</dd>').join('')+'</dl></section>'+
+ '<div><section><h2>Enrolment access</h2><p>'+(pending?'Check eligibility before approving. A county selection alone does not establish citizenship.':active?'Suspending access preserves coursework and moves this student to Suspended.':r.status==='suspended'?'Restore access to let this student continue from their saved progress.':'This application was declined. You can reconsider it here.')+'</p>'+controls+'</section>'+
+ '<section><h2>Coursework</h2><p>'+Number(r.completed)+' of 10 modules complete · '+(r.best==null?'Exam not taken':'Best score '+Number(r.best)+'/12')+'</p>'+pill(outcome(r))+grades+(award?'<p>Suspending access leaves the certificate valid.</p>'+award:'')+'</section></div></div></div>');
+}
+function rosterInput(e){
+ if(!roster||!$('rosterRows'))return;
+ const field={findStudent:'query',filterResults:'filter',sortResults:'sort'}[e.target.id];
+ if(!field)return;
+ roster[field]=e.target.value;roster.page=0;
+ $('rosterRows').innerHTML=tableContent();
+}
+document.addEventListener('input',rosterInput);
 async function action(cmd,id,fd){
  if(['home','logout','verify','queue','read','profile'].includes(cmd)&&!staffPage&&profile?.student&&$('work')?.value!==undefined&&$('work').value.trim()!==(profile.student.responses[profile.student.completed+1]||'').trim()&&!confirm('Leave without saving your response?'))return;
  if(cmd==='study'&&jwt)return home(true);
@@ -217,13 +285,30 @@ async function action(cmd,id,fd){
  return;
  }
  if(cmd==='queue')return queue();
+ if(cmd==='group'&&roster&&Object.hasOwn(groups,id)){
+  roster={...rosterState(roster.rows),group:id};return showRoster();
+ }
+ if(cmd==='rosterPage'&&roster){roster.page=Number(id);return showRoster()}
+ if(cmd==='backRoster'&&roster)return showRoster();
+ if(cmd==='manage'&&roster){
+  const row=roster.rows.find(r=>r.id===id);
+  return row?manageStudent(row):queue();
+ }
  if(cmd==='review'){
  const s=await rpc('review',{id});
- return view('Review coursework','<p>'+esc(s.full_name)+' · '+s.best+'/12</p>'+Object.entries(s.responses).sort(([a],[b])=>a-b).map(([n,t])=>'<article><h2>Module '+Number(n)+'</h2><p>'+prompts[n-1]+'</p><pre>'+esc(t)+'</pre></article>').join('')+'<section><p>Confirm that all nine responses address the prompts and the final brief explains duplicate handling, both proportions, the sensitivity check and a limitation.</p><input type="hidden" id="revision" value="'+esc(s.revision)+'">'+btn('issue','Approve work and issue certificate',id)+'<label>Revision request<textarea maxlength="1000" id="feedback"></textarea></label>'+btn('return','Return for revision',id)+'</section>');
+ return view('Review coursework',btn('manage','← Student record',id)+'<p>'+esc(s.full_name)+' · '+s.best+'/12</p>'+Object.entries(s.responses).sort(([a],[b])=>a-b).map(([n,t])=>'<article><h2>Module '+Number(n)+'</h2><p>'+prompts[n-1]+'</p><pre>'+esc(t)+'</pre></article>').join('')+'<section><p>Confirm that all nine responses address the prompts and the final brief explains duplicate handling, both proportions, the sensitivity check and a limitation.</p><input type="hidden" id="revision" value="'+esc(s.revision)+'">'+btn('issue','Approve work and issue certificate',id)+'<label>Revision request<textarea maxlength="1000" id="feedback"></textarea></label>'+btn('return','Return for revision',id)+'</section>');
  }
  if(['approve','suspend','decline','return','issue','revoke'].includes(cmd)){
- if(!confirm('Confirm this decision for the selected learner?'))return;
- await rpc(cmd,{id,text:$('feedback')?.value,revision:$('revision')?.value});return queue();
+ const row=roster?.rows.find(r=>r.id===id);
+ if(!row)return queue();
+ const label={approve:row.status==='suspended'?'Restore course access for':'Approve enrolment and send an acceptance email to',suspend:'Suspend course access for',decline:'Decline the application from',return:'Return the project for revision to',issue:'Issue a certificate to',revoke:'Revoke the certificate for'}[cmd];
+ if(!confirm(label+' '+row.name+' ('+row.email+')?'))return;
+ await rpc(cmd,{id,text:$('feedback')?.value,revision:$('revision')?.value});
+ const next={approve:'approved',decline:'declined',suspend:'suspended'}[cmd];
+ if(next){roster={...rosterState([]),group:next}}
+ await queue();
+ $('notice').textContent=row.name+' · '+(next?groups[next]:{issue:'Certificate issued',return:'Revision requested',revoke:'Certificate revoked'}[cmd]);
+ return;
  }
  if(cmd==='certificate'){
  const c=profile.credential;
