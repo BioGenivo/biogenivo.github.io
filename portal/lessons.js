@@ -46,4 +46,5 @@ function drawLesson(m){
  lessonSteps(host,m);
  teach(host,m);
  notebookGuide(host,m);
+ mountAtlas(host,m);
 }
