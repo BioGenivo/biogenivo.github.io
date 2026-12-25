@@ -443,3 +443,12 @@ body:has(.gate){background:white}
  .gate:has(.signPanel) .programme{margin-top:0;font-size:1.12rem}
 }
 @media(max-width:350px){.welcome>button{font-size:.91rem;padding-inline:6px}.welcome>div{font-size:.84rem}}
+.guide{max-width:760px;margin:auto}
+.guide section{margin:16px 0;padding:clamp(16px,4vw,32px);overflow-wrap:anywhere}
+.guide li{margin:12px 0}
+.guide summary{padding-block:10px;cursor:pointer;color:#184f48}
+.guide details{background:#f6faf8;border:1px solid #dae7e3;border-radius:8px;padding:0 14px;margin:8px 0}
+.guide form{padding:0;border:0;margin-bottom:0}
+.guide .reveal{display:flex;align-items:start;gap:10px}
+.guide .reveal input{width:20px;height:20px;flex:none}
+#draftStatus{display:block;color:#24544c;margin-block:8px}
