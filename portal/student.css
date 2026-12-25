@@ -4,20 +4,7 @@
 .student nav button{border:none;font-size:.94rem;padding:8px}
 .student button:hover,.student .action:hover{box-shadow:0 0 0 2px #8eb7af}
 .student :focus-visible{outline:3px solid #479688;outline-offset:3px}
-.student main:has(.intro){width:min(92%,960px);margin:clamp(22px,8vh,88px) auto 32px;display:grid;grid-template-columns:45% 55%;background:white;border-radius:18px;overflow:hidden;box-shadow:0 12px 46px #163e3910;border:1px solid #d4e2df}
-.intro,.access{padding:clamp(24px,4vw,48px)}
-.intro{background:#183d3b;color:white;display:flex;flex-direction:column;justify-content:space-between}
-.intro h2{font:normal clamp(30px,3.3vw,45px)/1.13 Georgia,serif;color:white;letter-spacing:-.03em;margin:24px 0 12px}
-.intro p{color:#d4e8e4;margin:0}
 .kicker{font-size:.74rem;letter-spacing:.14em;font-weight:700;color:#396d64;text-transform:uppercase}
-.intro .kicker{color:#b6e3d9}
-.intro svg{width:100%;margin:25px 0 0}
-.access{align-self:center}
-.access h1{font-size:clamp(26px,3vw,34px);margin:0}
-.access p{color:#475e5a}
-.access form{padding:0;border:none;margin:24px 0 12px}
-.access button{width:100%}
-.access>button{background:white;color:#183d3b;border-color:#cedbd8}
 .student input,.student select,.student textarea{font-size:16px;font-weight:400}
 .student input[name=code][inputmode]{letter-spacing:.22em}
 .student progress{height:14px;display:block}
@@ -32,14 +19,9 @@
 .student .outline summary{margin:0}
 .student .outline summary+*{margin-top:12px}
 @media(max-width:680px){
-.student main:has(.intro){display:block;margin:16px auto}
 .student header img{width:136px}
 .student header,.student nav{gap:2px}
 .student nav button{font-size:.85rem;margin:0;padding:6px}
-.intro,.access{padding:22px}
-.intro h2{font-size:26px;margin:8px 0}
-.intro svg{display:none}
-.intro p{font-size:14px}
 .student main{margin:18px auto}
 .student .actions button{width:100%}
 }
@@ -75,12 +57,10 @@
 @media print{.student #notice{display:none}}
 .student .reveal{font-size:.92rem;font-weight:400;display:flex;align-items:center;gap:8px}
 .student .reveal input{flex:none}
-.access .switcher{text-align:left;margin:0}
-.access .switcher button{width:auto;padding:4px 6px;font-weight:650;background:none;color:#183d3b;border:0;text-decoration:underline;font-weight:700}
 .student fieldset legend{color:#183d3b;font-size:1.12rem}
 .student form>small{display:block;margin:0 0 16px}
 .student select{max-width:100%}
-@media(max-width:520px){.student nav{flex-wrap:wrap;gap:0}.student nav button{font-size:13px;padding:4px}.access form{margin-top:12px}}
+@media(max-width:520px){.student nav{flex-wrap:wrap;gap:0}.student nav button{font-size:13px;padding:4px}}
 
 /* Institute landing and teaching workspace */
 .student main:has(.welcome){width:100%;margin:0}
@@ -105,8 +85,6 @@
 .pathcards h3{margin:10px 0 5px}
 .pathcards svg{fill:none;stroke:#2d6d65;stroke-width:1.45;stroke-linejoin:round;stroke-linecap:round;width:30px}
 .pathway button{background:none;color:#183d3b;border:none;padding:0;font-weight:600}
-.intro{background:#103736;justify-content:center;gap:24px}
-.intro .labart{width:115%;margin-left:-7%}
 .student main:has(#lesson){width:min(94%,1120px)}
 .student main:has(#lesson)>.course{display:grid;grid-template-columns:3fr 2fr;column-gap:28px;align-items:center;padding:19px 26px;background:radial-gradient(ellipse at 100% 0,#326960,transparent 62%),#183d3b}
 main:has(#lesson)>.course h2,main:has(#lesson)>.course p{margin:0}
@@ -161,7 +139,6 @@ main:has(#lesson)>.outline{padding:12px 20px}
 .pathcards>div{padding-left:62px;position:relative}
 .pathcards svg{position:absolute;left:16px;top:18px}
 .pathcards h3{margin:0 0 4px}
-.intro .labart{display:none}
 .student main:has(#lesson)>.course{display:block;padding:16px}
 main:has(#lesson)>.course progress{margin:8px 0}
 #lesson .concept{margin-top:12px;padding:14px 10px}
@@ -187,10 +164,10 @@ body:has(.gate){background:white}
 .gatebox h1{margin:0}
 .gatebox img{width:70%;display:block;margin:auto}
 .gatebox p{font-size:1.04rem;margin:20px auto 36px;color:#3d514f}
-.gatebox>button{width:100%;font-weight:600;margin:6px 0;min-height:49px}
-.gatebox>button+button{background:white;color:#183d3b}
-.gatebox>div{margin-top:14px;font-size:.94rem}
-.gatebox div button,.gatefoot button{background:none;color:#235f57;border:none;padding:0 5px;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.welcome>button{width:100%;font-weight:600;margin:6px 0;min-height:49px}
+.welcome>button+button{background:white;color:#183d3b}
+.welcome>div{margin-top:14px;font-size:.94rem}
+.welcome div button,.gatefoot button{background:none;color:#235f57;border:none;padding:0 5px;text-decoration:underline;text-underline-offset:3px;font-weight:600}
 .gatefoot{align-self:end;color:#556966;font-size:.85rem}
 .gateart{position:relative;overflow:hidden;background:linear-gradient(140deg,#f1f8f5,#d3eae2);display:flex;align-items:center;container-type:inline-size}
 .trail{position:absolute;width:100%;height:100%;fill:none;stroke:#98bfb4;stroke-width:2;stroke-dasharray:8 10;opacity:.68}
@@ -303,17 +280,36 @@ body:has(.gate){background:white}
 @media(max-width:650px){.enrol .pitch{grid-template-columns:1fr;gap:12px}.enrol .cover{width:min(100%,320px);justify-self:center}.enrol .actions button{flex:auto}.enrol .actions button:first-child{width:100%}}
 .gateleft{grid-template-rows:minmax(16px,1fr) auto minmax(min-content,1fr);grid-template-columns:minmax(0,1fr)}
 .gatefoot{grid-row:3;align-self:center}
-.gatefoot button,.gatebox div button{min-height:44px}
-.gatebox>strong{display:block;font-size:.92rem;text-wrap:balance;margin-bottom:9px}
+.gatefoot button,.welcome div button{min-height:44px}
+.welcome>strong{display:block;font-size:.92rem;text-wrap:balance;margin-bottom:9px}
 .gatebox p{margin-bottom:19px}
 .gatebox .programme{margin:18px 0 0;font-size:1.23rem;color:#183d3b;font-weight:650;line-height:1.25;text-wrap:balance}
-.gatebox .programme+p{margin-top:10px}
-.gatebox>div{margin-top:5px}
+.welcome p{margin-top:10px}
+.welcome>div{margin-top:5px}
 @media(max-width:820px){
 .gateleft{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 16px 8px}
-.gatebox>strong{font-size:.84rem}
+.welcome>strong{font-size:.84rem}
 .gatebox{padding-bottom:0}
 .gate{min-height:0}
 .gateart{min-height:58vw}
 .gatefoot .bg-social{margin-top:0}
+}
+
+.signPanel{margin-top:18px}
+.signPanel h2{font-size:1.13rem;font-weight:600;outline:none;margin:0 0 6px}
+.signPanel form{padding:0;border:0;margin:12px 0 0;text-align:left}
+.signPanel p,.signPanel .switcher{font-size:.94rem;margin:6px 0;color:#465f59}
+.signPanel label{font-size:.93rem;margin:10px 0 5px}
+.signPanel input:not([type=checkbox]){min-height:47px;border:1px solid #a5bdb6;border-radius:6px;margin:5px 0 0}
+.signPanel .reveal{margin:0;min-height:40px;cursor:pointer}
+.signPanel button{min-height:44px}
+.signPanel form button{display:block;width:100%;font-weight:600;min-height:49px}
+.signPanel>button,.signPanel .switcher button{color:#235f57;font-weight:600;text-decoration:underline;text-underline-offset:3px;border:0;background:none;margin:0;padding:0 6px;font-size:.93rem}
+.signPanel .switcher button{min-height:36px}
+.gateleft:has(.signPanel){padding-block:16px}
+.gateleft:has(.signPanel) .gatebox{padding-block:4px}
+.gateleft:has(.signPanel) .programme{margin-top:12px}
+@media(max-width:820px){
+.signPanel{margin-top:12px}
+.gateleft:has(.signPanel){padding-block:16px 6px}
 }
