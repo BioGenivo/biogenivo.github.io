@@ -313,6 +313,7 @@ async function action(cmd,id,fd){
  if(cmd==='certificate'){
  const c=profile.credential;
  if(!c||c.revoked)return home();
+ if(typeof showAward==='function')return showAward(c,profile.student.full_name);
  return view('Certificate','<section class="paper"><h2>BioGenivo Institute</h2><p>Certificate of completion</p><strong>'+esc(profile.student.full_name)+'</strong><p>completed</p><h2>'+title+'</h2><p>Issued '+esc(c.issued)+'</p><p>'+esc(c.code)+'</p><p>'+'<a href="https://biogenivo.github.io/institute/#verify/'+esc(c.code)+'">Verify this certificate</a> · Use the ID above in the Institute registry.'+'</p><small>Institute course completion only. No academic credit or professional licence.</small></section>'+btn('print','Print or save PDF'));
  }
  if(cmd==='print')return window.print();

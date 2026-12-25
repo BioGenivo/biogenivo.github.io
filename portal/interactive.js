@@ -97,18 +97,10 @@ function teachingGraphic(spec){
 function teach(host,m){
  const header=host.querySelector('.notebook-header');
  const sections=host.querySelectorAll('article > section');
- const clip=document.createElement('details');
- clip.className='microclip';
- clip.innerHTML='<summary>Watch a visual example · 18 sec</summary><video controls playsinline muted preload="none" aria-label="Silent example with on-screen text"></video><p>Silent · Text appears on screen. The visual guide covers this concept too.</p>';
- const video=clip.querySelector('video');
- clip.ontoggle=()=>{
-   if(!clip.open)video.pause();
-   else if(!video.hasAttribute('src'))video.src='../portal/clips/'+m+'.mp4';
- };
- header.querySelector('.concept').after(clip);
+ mountLab(header,m);
  header.querySelectorAll(':scope > p,:scope > .notice').forEach(node=>node.remove());
  const hint=document.createElement('p');
- hint.textContent='Switch views in each activity. Python is optional and uses extra data on first run. Examples use classroom data.';
+ hint.textContent='Practice only · Use the slider or + and −. Python and videos are optional.';
  header.append(hint);
  const cards=visualSections[m-1];
  cards.forEach(([question,first,a,second,b,note],index)=>{
@@ -125,10 +117,15 @@ function teach(host,m){
    const card=document.createElement('div');
    card.className='investigate';
    card.innerHTML='<div class="kicker">Explore · '+(index+1)+' / '+cards.length+'</div><h4>'+esc(question)+'</h4><div class="switches" role="group" aria-label="Compare views"><button type="button" aria-pressed="true">'+esc(first)+'</button><button type="button" aria-pressed="false">'+esc(second)+'</button></div><div class="diagram" aria-live="polite">'+teachingGraphic(a)+'</div><p>'+esc(note)+'</p>';
+   const insight=card.querySelector('p');
+   const reveal=document.createElement('details');
+   reveal.innerHTML='<summary>See the explanation</summary>';
+   insight.replaceWith(reveal); reveal.append(insight);
    const switches=card.querySelectorAll('button');
    switches.forEach((button,i)=>button.onclick=()=>{
      switches.forEach((el,n)=>el.setAttribute('aria-pressed',String(i===n)));
      card.querySelector('.diagram').innerHTML=teachingGraphic(i?b:a);
+     if(i)reveal.open=true;
    });
    if(challenge)practice.querySelector('summary').textContent='Try the notebook challenge';
    // Preserve editor order for notebook dependencies and drafts.
