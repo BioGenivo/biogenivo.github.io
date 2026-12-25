@@ -375,3 +375,45 @@ body:has(.gate){background:white}
 #lesson aside [aria-current=step] span{font-weight:bold;color:#183d3b}
 #lesson .nb-code{scroll-margin-top:12px}
 @media(max-width:600px){#lesson .keyhint{display:none}}
+
+/* Lesson illustrations and diagram checks */
+#lesson .atlas{scroll-margin-top:14px;margin-top:18px}
+#lesson .atlasnav{display:flex;gap:3px;border-radius:10px;padding:4px;background:#e8f0ed;margin-bottom:12px}
+#lesson .atlasnav button{flex:1;border:none;color:#38554d;background:transparent;padding:5px 2px;margin:0;min-height:44px;font-size:clamp(.79rem,1.4vw,.98rem);font-weight:600;border-radius:7px}
+#lesson .atlasnav button[aria-pressed=true],#lesson .choices button[aria-pressed=true]{background:#183d3b;color:white}
+#lesson .plate,#lesson .plot{margin:0;border:1px solid #d1dfda;border-radius:12px;overflow:hidden}
+#lesson .plateimg{position:relative;background:#edf5f2}
+#lesson .plateimg img{display:block;width:100%;height:auto;aspect-ratio:554/274;object-fit:cover}
+#lesson .plateimg .pin{position:absolute;transform:translate(-50%,-50%);height:44px;width:44px;min-height:44px;margin:0;padding:0;border-radius:50%;border:3px solid white;background:#fff;color:#183d3b;font-size:18px;font-weight:700;box-shadow:0 0 0 1px #183d3ba8,0 2px 9px #183d3b55}
+#lesson .plateimg .pin[aria-pressed=true]{background:#183d3b;color:white}
+#lesson .plateimg .pin:focus-visible{outline:4px solid #f7c581}
+#lesson .plate figcaption,#lesson .plot{padding:clamp(12px,2vw,22px)}
+#lesson .plate h3{margin:5px 0 10px;font-size:clamp(1.15rem,2vw,1.4rem)}
+#lesson .observation,#lesson .answer{line-height:1.55;font-size:.97rem}
+#lesson .compare{padding:9px 14px;margin:14px 0 0;font-size:.94rem}
+#lesson .plotart{background:#f5faf8;border-radius:8px;padding:6px 0}
+#lesson .plotart svg{width:100%;max-width:480px;height:auto;display:block;margin:auto}
+#lesson .plot fieldset{border:0;margin:15px 0 0;padding:0}
+#lesson .choices{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+#lesson .choices button{flex:auto;min-height:44px;margin:0;font-size:.96rem;padding:8px}
+#lesson .answer:not(:empty){margin-top:14px;padding:10px 12px;border-left:3px solid #236457;background:#edf5f1}
+.pin1-0{left:21%;top:41%}
+.pin1-1{left:64%;top:54%}
+.pin2-0{left:55%;top:48%}
+.pin2-1{left:19%;top:43%}
+.pin3-0{left:14%;top:38%}
+.pin3-1{left:89%;top:36%}
+.pin4-0{left:55%;top:51%}
+.pin4-1{left:33%;top:29%}
+.pin5-0{left:20%;top:40%}
+.pin5-1{left:56%;top:44%}
+.pin6-0{left:36%;top:29%}
+.pin6-1{left:68%;top:71%}
+.pin7-0{left:63%;top:19%}
+.pin7-1{left:44%;top:60%}
+.pin8-0{left:27%;top:42%}
+.pin8-1{left:80%;top:48%}
+.pin9-0{left:70%;top:48%}
+.pin9-1{left:25%;top:76%}
+.pin10-0{left:37%;top:50%}
+.pin10-1{left:79%;top:74%}
