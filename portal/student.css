@@ -332,3 +332,46 @@ body:has(.gate){background:white}
 #lesson .notebook-cell>details,#lesson .microclip{margin:12px 0 0}
 #lesson .notebook-cell>details:not([open]) summary,#lesson .microclip:not([open]) summary{margin:0}
 @media(max-width:500px){#lesson .process{flex-direction:column}#lesson .process span{transform:rotate(90deg)}#lesson .process b{width:95%}#lesson .strand>div{gap:1px}}
+#lesson .lab{scroll-margin-top:12px;padding:clamp(10px,2vw,22px);margin:12px 0;border:1px solid #d5e6e1;background:#edf6f3}
+#lesson .labtop,#lesson .labcontrols label,#lesson .rail{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#lesson .labtop .resetlab{font-size:14px;text-decoration:underline;color:#235f55;background:transparent;border:0;padding:4px 6px;min-height:40px;margin:0}
+#lesson .lab h3{margin:0 0 14px}
+#lesson .labgraph{background:white;border:1px solid #dbe9e5;border-radius:10px;overflow:hidden;text-align:center;padding-top:10px}
+#lesson .labgraph svg{font-family:system-ui,sans-serif;width:min(100%,460px)}
+#lesson .labgraph div{padding:10px 6px;background:#183d3b;font-weight:600;color:white;font-size:clamp(.9rem,1.6vw,1.05rem)}
+#lesson .labcontrols{padding:4px 0 12px}
+#lesson .labcontrols label{margin:8px 0 0;font-size:.93rem}
+#lesson .labcontrols output{font-weight:700;font-size:1.15rem}
+#lesson .rail input{min-width:0;accent-color:#176959;padding:0;margin:0;cursor:pointer;height:44px}
+#lesson .rail button{flex:0 0 44px;min-height:44px;background:white;color:#183d3b;font-weight:700;font-size:20px;padding:2px}
+#lesson .mission{font-size:.96rem;line-height:1.45;border-top:1px solid #c4dbd4;padding-top:12px}
+#lesson .mission b{color:#105b50;margin-right:6px}
+#lesson .mission p:empty{margin:4px 0}
+#lesson .mission button{font-size:.93rem;padding:8px 11px}
+#lesson .solved .mission p{border-left:4px solid #187568;padding:10px;background:#fff}
+#lesson .lab .microclip video{aspect-ratio:1;max-width:440px;margin:12px auto}
+#lesson .scenes button{width:100%;text-align:left;font-size:.9rem;border-color:#d0e1dc}
+#lesson .scenes b{color:#176554;margin-right:6px}
+#lesson .investigate details{background:transparent;padding:0;margin:12px 0 0;border:none}
+#lesson .investigate summary{margin:0}
+#lesson .investigate p{margin-top:6px}
+.student main:has(.award){max-width:1080px;width:94%}
+.student .paper.award{border:none;padding:0;border-radius:0;box-shadow:0 6px 24px #183d3b16}
+.award>svg{width:100%;height:auto;display:block}
+@page awardpage{size:A4 landscape;margin:0}
+@media print{
+ .student main:has(.award),.student main:has(.award) .award{page:awardpage;max-width:none;width:100%;padding:0;margin:0;box-shadow:none}
+ .student main:has(.award)>:not(.award){display:none!important}
+ .student:has(.award){min-height:0;margin:0;padding:0}
+ .student .award>svg{max-height:99vh}
+}
+#lesson .lessonmap{margin:14px 0 8px;font-size:.93rem}
+#lesson .lessonmap div{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#lesson .lessonmap button{background:#fff;border:1px solid #b9d1ca;color:#183d3b;flex:auto;font-weight:600;padding:7px 9px;margin:0}
+#lesson .prediction{border-left:3px solid #237463;padding:6px 12px;margin-bottom:12px}
+#lesson .prediction p{margin:4px 0}
+#lesson .cell-type,#lesson .keyhint{font-family:monospace;font-size:.9rem}
+#lesson .keyhint{margin-left:8px}
+#lesson aside [aria-current=step] span{font-weight:bold;color:#183d3b}
+#lesson .nb-code{scroll-margin-top:12px}
+@media(max-width:600px){#lesson .keyhint{display:none}}
