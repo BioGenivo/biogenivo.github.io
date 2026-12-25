@@ -36,6 +36,7 @@ with sync_playwright() as pw:
      assert a['liberian'] and a['connection']=='Bong'
      assert a['background']=='Biology' and a['stage']=='Undergraduate'
      state['student']=dict(full_name=a['name'],status='pending',completed=0,responses={},best=None)
+    elif op=='orientation':s.update(oriented=True,reminders=a['reminders'])
     elif op=='profile':
      assert a['university']=='Sample University'
      s.update(a)
@@ -137,7 +138,9 @@ with sync_playwright() as pw:
   check('Profile saved')
   s=state['student']
   s['status']='approved'
+  s['oriented']=False
   click('Refresh status')
+  click('Go to My learning')
   check('0 of 10 modules complete')
   assert p.locator('.unit').count()==10
   p.screenshot(path='/tmp/dash'+str(width)+'.png')
@@ -178,6 +181,9 @@ with sync_playwright() as pw:
     p.screenshot(path='/tmp/notebook'+str(width)+'.png')
    p.fill('#work','Sample classroom response. '*5)
    if m==1:
+    p.reload()
+    p.wait_for_selector('#work')
+    assert p.input_value('#work').startswith('Sample')
     click('Save draft')
     check('Draft saved')
     click('My learning')

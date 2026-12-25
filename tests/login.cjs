@@ -5,7 +5,7 @@ const fd=new Map(Object.entries(data))
 async function check(staff,standalone,admin,setup){
  const calls=[], els={}, el=id=>els[id]??={id,value:'',focus(){},replaceChildren(){},append(){}}
  const stages=['login','recover','code','choose','ready','details','closed','done','loading'].map(el)
- const c=vm.createContext({AbortSignal,confirm:()=>true,location:{hash:'#12345678-1234-1234-1234-123456789abc'},window:{scrollTo(){},addEventListener(){}},document:{getElementById:el,createElement:el,addEventListener(){},querySelectorAll:q=>q==='section'?stages:[],body:{classList:{contains:()=>staff}}},fetch:async(url,opt)=>{
+ const c=vm.createContext({clearTimeout,setTimeout,AbortSignal,confirm:()=>true,location:{hash:'#12345678-1234-1234-1234-123456789abc'},window:{scrollTo(){},addEventListener(){}},document:{getElementById:el,createElement:el,addEventListener(){},querySelectorAll:q=>q==='section'?stages:[],body:{classList:{contains:()=>staff}}},fetch:async(url,opt)=>{
  let d=JSON.parse(opt.body),result={};calls.push(url)
  if(url.endsWith('/otp'))assert.equal(d.create_user,false)
  else if(url.endsWith('/verify')||url.includes('grant_type=password'))result={access_token:'mock',refresh_token:'mock'}

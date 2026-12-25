@@ -3,12 +3,12 @@ const read=file=>fs.readFileSync(file,'utf8');
 const el={};for(const key of ['nav','main','notice','work','result'])el[key]={};
 const calls=[];
 let response;
-const ctx=vm.createContext({document:{getElementById:key=>el[key],addEventListener(){}},window:{scrollTo(){}},location:{hash:'',origin:'https://example.org',pathname:'/portal/'},AbortSignal,confirm:()=>true,fetch:async(path,args)=>{
+const ctx=vm.createContext({clearTimeout,setTimeout,document:{getElementById:key=>el[key],addEventListener(){}},window:{scrollTo(){}},location:{hash:'',origin:'https://example.org',pathname:'/portal/'},AbortSignal,confirm:()=>true,fetch:async(path,args)=>{
  calls.push([path,JSON.parse(args.body),args.headers]);return {ok:true,json:async()=>response};
 }});
 const run=src=>vm.runInContext(src,ctx);
 const code=read('portal/portal.js');
-const disabled=vm.createContext({document:ctx.document,location:ctx.location,window:ctx.window});
+const disabled=vm.createContext({clearTimeout,setTimeout,document:ctx.document,location:ctx.location,window:ctx.window});
 vm.runInContext("const projectURL='',publishableKey='';"+code,disabled);
 assert.match(el.main.innerHTML,/Registration is closed/);
 run("const projectURL='https://example.supabase.co',publishableKey='sb_publishable_test';"+read('portal/exam.js')+code);
