@@ -137,13 +137,8 @@ with sync_playwright() as pw:
    check('Module '+str(m)+' of 10')
    assert p.locator('#lesson .notebook-paper').count()==1 and p.locator('.py-editor').count()>0
    assert 'demo certificate' not in p.inner_text('body').lower()
-   assert p.locator('.plate img').evaluate('el=>el.decode().then(()=>el.naturalWidth>0)')
-   p.locator('.pin').last.click()
-   click('Diagram')
-   assert p.locator('.plot svg').is_visible()
-   p.locator('.choices button').first.click()
-   assert p.locator('.answer').inner_text()
-   click('Lab & video')
+   assert p.locator('.readlead').is_visible()
+   assert p.locator('.shortread').count()==[7,5,6,5,6,6,6,7,7,5][m-1]
    assert p.locator('.labgraph svg').is_visible()
    p.locator('.lab summary').click()
    assert p.locator('.microclip video').is_visible()
@@ -151,6 +146,14 @@ with sync_playwright() as pw:
    for step in range(1,total):
     p.locator('.turn button:not(.alt)').click()
     assert p.locator('.notebook-cell:visible').count()==1
+    if step<=p.locator('.shortread').count():
+     assert p.locator('.shortread').nth(step-1).is_visible()
+    if p.locator('.plate:visible').count():
+     assert p.locator('.plate img').evaluate('el=>el.decode().then(()=>el.naturalWidth>0)')
+     p.locator('.pin').last.click()
+    if p.locator('.plot:visible').count():
+     p.locator('.choices button').first.click()
+     assert p.locator('.answer').inner_text()
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,m,step)
    if m==1:
     if width<900:p.locator('#lesson summary').first.click()
