@@ -148,7 +148,7 @@ function lessonSteps(host,m){
    header.querySelector('.notice').textContent='Python loads only when you run a cell. Use the example outputs to save data.';
  }
  const names=sections.map((el,i)=>el.querySelector('h3')?.textContent.replace(/^\d+\.\s*/,'')||'Section '+(i+1));
- const lessonsNav=['Visual overview',...names];
+ const lessonsNav=['Module overview',...names];
  const steps=[header,...sections];
  for(const el of sections){
    const reading=[...el.querySelectorAll(':scope > h4')].find(h=>/Further reading|Reference tables/i.test(h.textContent));

@@ -71,29 +71,21 @@ function atlasDiagram(m){
 
 function mountAtlas(host,m){
  const [title,alt,a,b,question,options,key,why]=plates[m-1];
- const lab=host.querySelector('.lab');
+ // Keep each illustration next to the step that refers to it.
+ const photo=[0,2,1,0,4,0,0,1,0,1][m-1];
+ const diagram=[0,3,0,1,1,2,4,6,5,3][m-1];
+ const steps=host.querySelectorAll('.shortread');
+ if(photo){
  const atlas=document.createElement('div');
  atlas.className='atlas';
- atlas.innerHTML=`<div class="atlasnav" role="group" aria-label="Choose a learning view">
- <button type="button">Illustration</button><button type="button">Diagram</button><button type="button">Lab &amp; video</button></div>
- <figure class="plate"><div class="plateimg"><img src="../assets/plate${m}.webp" alt="${esc(alt)}" width="554" height="274">
+ atlas.innerHTML=`
+ <figure class="plate"><div class="plateimg"><img loading="lazy" src="../assets/plate${m}.webp" alt="${esc(alt)}" width="554" height="274">
  ${[a,b].map((p,i)=>`<button type="button" class="pin pin${m}-${i}" aria-label="Explore ${esc(p[2])}">${i+1}</button>`).join('')}</div>
  <figcaption><span class="kicker">Figure ${m} · Select a number</span><h3>${esc(title)}</h3>
  <div class="observation" aria-live="polite"></div>
- <button type="button" class="compare">Explore the diagram →</button></figcaption></figure>
- <div class="plot"><div class="plotart">${atlasDiagram(m)}</div>
- <fieldset><legend>${esc(question)}</legend><div class="choices">${options.map(x=>'<button type="button" class="alt">'+esc(x)+'</button>').join('')}</div></fieldset>
- <div role="status" class="answer"></div><button type="button" class="compare">Open the interactive lab →</button></div>`;
- lab.before(atlas);
+ </figcaption></figure>`;
+ steps[photo-1].after(atlas);
  const q=s=>atlas.querySelector(s);
- const views=[q('.plate'),q('.plot'),lab],buttons=atlas.querySelectorAll('.atlasnav button');
- function show(i,focus=false){
-   views.forEach((v,k)=>{v.hidden=k!==i;buttons[k].setAttribute('aria-pressed',String(i===k))});
-   if(i!==2)lab.querySelector('video').pause();
-   if(focus){buttons[i].focus({preventScroll:true});atlas.scrollIntoView({block:'start'})}
- }
- buttons.forEach((button,i)=>button.onclick=()=>show(i));
- atlas.querySelectorAll('.compare').forEach((button,i)=>button.onclick=()=>show(i+1,true));
  const pins=atlas.querySelectorAll('.pin');
  function point(i){
    const p=[a,b][i];
@@ -101,12 +93,21 @@ function mountAtlas(host,m){
    pins.forEach((button,k)=>button.setAttribute('aria-pressed',String(i===k)));
  }
  pins.forEach((button,i)=>button.onclick=()=>point(i));
+ point(0);
+ }
+ if(diagram){
+ const atlas=document.createElement('div');
+ atlas.className='atlas';
+ atlas.innerHTML=`
+ <div class="plot"><div class="plotart">${atlasDiagram(m)}</div>
+ <fieldset><legend>${esc(question)}</legend><div class="choices">${options.map(x=>'<button type="button" class="alt">'+esc(x)+'</button>').join('')}</div></fieldset>
+ <div role="status" class="answer"></div></div>`;
+ steps[diagram-1].after(atlas);
+ const q=s=>atlas.querySelector(s);
  const choices=atlas.querySelectorAll('.choices button');
  choices.forEach((button,i)=>button.onclick=()=>{
    choices.forEach((el,k)=>el.setAttribute('aria-pressed',String(i===k)));
    q('.answer').textContent=i===key?'Correct. '+why:'Try again. '+['Compare the heights of the three bars.','Follow the arrow leaving the nucleus.','Measure the interval between the two marks.','Find the mRNA row and look for the version suffix.','Read the protein row from left to right.','Count only columns with a dash.','Trace the highlighted column from top to bottom.','Stay in a single time column.','Count each ID only once.','Compare the number linked with each garden’s total.'][m-1];
  });
- point(0);show(0);
- const hint=host.querySelector('.notebook-header > p');
- if(hint)hint.textContent='Practice only · Video and Python are optional. Illustrations are schematic.';
+ }
 }

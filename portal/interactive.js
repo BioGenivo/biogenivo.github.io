@@ -94,14 +94,98 @@ function teachingGraphic(spec){
  }).join('');
 }
 
+// Each module starts with an introduction, followed by one paragraph per teaching step.
+const readings=`
+Bioinformatics uses computers to answer biological questions. Start with a short piece of DNA and learn what you can tell from its letters.
+Bioinformatics uses computation to study biological data. For example, a computer can count the letters A, C, G and T in a DNA sequence. Two sequences can have the same counts even when their letters appear in a different order.
+A sequence records the order of bases. Metadata describe the sample. For a leaf, record the plant ID and collection site so you can connect each sequence to the right plant.
+A pipeline is a series of steps that turns a question into a result. To compare two DNA fragments, find the percentage of letters that are G or C in each one. This is called GC content.
+GC content is the percentage of bases that are G or C. For DNA containing only A, C, G and T, divide the G and C count by the sequence length and multiply by 100.
+Compare the two aligned fragments one column at a time. Start counting at 1 on the left. Mark each position where the letters differ, then check your count.
+Imagine collecting twelve leaves from one school garden in Liberia. Your measurements describe those leaves. To make a claim about gardens across Liberia, you would need a sample that represents them.
+Find both differences between the reference and the sample. Write down each position and the two letters you see there. Check your prediction in the notebook.
+
+A gene is a stretch of DNA used to make a functional RNA. Follow the information in a protein-coding gene from DNA to RNA and then to a chain of amino acids.
+The two strands of DNA run in opposite directions. A pairs with T, and C pairs with G. Check the 5′ and 3′ ends before reading across the pairs.
+A chromosome packages DNA with proteins and can carry many genes. A genome includes all of an organism’s DNA. Explore two places where this animal cell stores DNA.
+During transcription, RNA polymerase reads a DNA template to build RNA. The new RNA matches the coding strand over the transcribed region, with U in place of T.
+A ribosome reads messenger RNA in groups of three bases called codons. Some codons specify the same amino acid. Compare the two messages and look for a change in the protein.
+RNA abundance depends on how quickly cells make and break down RNA. Compare the two leaves, then explain why one leaf per condition is too little evidence to isolate the effect of light.
+
+A class in Bong County has measured rice leaves. Use Python to find an average while keeping missing measurements separate from real zeros.
+Keep a leaf ID as text and its length as a number. Measure from the same point on each leaf and use one unit throughout. A length of 3 cm equals 30 mm.
+A Python list keeps observations in order. The first item has index 0, so plot_a[2] selects the third item. Here None marks a measurement that was never taken.
+A for loop visits each item in turn. Use the condition “is not None” to keep every recorded length, including zero, and skip only the missing entries.
+To find the observed mean, add the measured lengths and divide by the number measured. Replacing a missing value with zero increases the divisor and can pull the mean down.
+A function lets you reuse the same calculation for another plot. Check how many measurements remain before dividing. If there are none, return None because the mean is undefined.
+Plot B has five records. Identify the missing entry, then calculate the average of the four measured lengths. Include the unit when you report your answer.
+
+One gene can have several database records. Use the human HBB gene to learn how to identify the exact record a classmate needs.
+HBB encodes the beta chain of haemoglobin, a protein in red blood cells. A gene record describes the DNA region. Choose an mRNA record if the question asks about the transcript.
+Check the species, gene symbol and molecule type together. For this example, look for human HBB messenger RNA. The full explanation includes links to the source records.
+An accession identifies a database record. In NM_000518.5, the 5 after the dot identifies the sequence version. Save the suffix so others can find the same sequence.
+A FASTA record starts with a description line marked by >. Read the lines underneath as one continuous sequence. Count only the sequence letters when finding its length.
+Write a record log with the database, organism, gene, molecule type, full accession and retrieval date. Check whether someone else could find the exact sequence using only your log.
+
+A sequence letter gets its meaning from the molecule it represents. Learn how to report a count when some DNA bases are unknown.
+In DNA, N stands for an unspecified base. In a protein, N is the one-letter code for the amino acid asparagine. Read the molecule label first.
+Each N occupies a position even when its identity is uncertain. Count every position for total length, then count only A, C, G and T for the number of resolved bases.
+This fragment has four known G or C bases and two unknowns. Compare the percentage among resolved bases with the range of possible percentages for the whole fragment.
+A protein sequence lists amino acids in order. A ribbon diagram shows how the chain folds in space. In the practice sequence, count each N as one asparagine.
+Composition tells you how many of each amino acid are present. Compare the fragments position by position to see how changing the order can leave every count unchanged.
+Label the molecule in each record. For DNA, state how many bases were resolved before calculating GC content. For protein, give the number of asparagines and the total length.
+
+A short stretch of sequence may match perfectly. Learn to ask how much of the original sequence that match covers.
+BLAST searches for similar regions between sequences. The query is the sequence you ask about. Compare how far each match extends along the query before interpreting its percentage identity.
+An alignment places corresponding letters in columns. Two different letters in a column form a mismatch. A dash marks a gap in one sequence. Locate one of each below.
+Percent identity measures the fraction of alignment columns with matching letters. In this example six of eight columns match, so identity is 75%. The gap column counts in the total.
+Query coverage measures how much of the query appears in the alignment. When two matching regions overlap, count shared positions only once. Trace where the second region starts.
+Read identity and coverage together. Then check the record description and E-value, which estimates how many matches this strong or stronger you would expect by chance in the search.
+An ungapped alignment has 60 matches in 80 columns. The query is 120 bases long. Calculate identity and coverage, then explain why the two percentages differ.
+
+A sequencing read gives a series of estimated bases. Explore how confidence in each letter differs from the number of times a position was observed.
+A base call is the instrument’s estimate of a base at one position. Three reads of eight bases give 24 calls. Overlapping reads can cover the same positions more than once.
+A FASTQ record has an identifier, a sequence, a separator and quality scores. Match each letter to the symbol directly below it in the paired view. Each symbol encodes a score.
+A Phred score estimates the chance of an incorrect call. Each increase of ten points divides that probability by ten. At Q30 the estimated chance is one in a thousand.
+Depth is the number of reads covering a position. Trace a single column and count the reads that cross it. Repeat for a neighbouring column to see how depth varies.
+Breadth at 1× is the fraction of positions covered at least once. Compare the teams and find the uncovered positions that the average depth hides.
+Use the six depths 0, 1, 2, 2, 3 and 4. Calculate the mean, then the fraction reaching at least 2×. Include all six positions in each denominator.
+
+Do rice leaves in sun and shade have different RNA levels? Compare the measurements and check whether the study design can separate light from other factors.
+The transcriptome is the collection of RNA transcripts in a sample. RNA levels reflect production and breakdown. Measuring a gene’s RNA alone cannot tell us how much protein is present.
+A larger sequencing library can yield more reads for the same share of RNA. Compare 40 of 10,000 with 80 of 20,000. This example illustrates why expression studies need normalisation.
+Each row in an expression table represents a gene. Compare the same gene across the two conditions. Use these group means to find which gene decreases in sunlight.
+Fold change is the comparison mean divided by the reference mean. For positive means, a doubling gives a log₂ fold change of +1 and a halving gives −1.
+Independent plants show how much measurements vary within a group. Both groups below average 20 units. Compare the individual values to see which group has a wider spread.
+If shaded leaves are measured only in the morning and sunlit leaves only in the afternoon, time and light vary together. Look for the missing combinations in the study design.
+Shade measurements are 12, 16 and 20 units. Sun measurements are 6, 8 and 10. Find each mean, then divide the sun mean by the shade mean and interpret the direction.
+
+Practise reading fictional reports from Liberia. Before comparing percentages, identify what each row represents and which observations belong in the total.
+A testing report describes tests performed. Estimating how common a condition is among people in a community requires data that represent those people. Start by identifying who was included.
+Test positivity is the number of positive tests divided by all tests performed. Site A recorded 24 positives in 120 tests and B recorded 15 in 50. Compare counts with percentages.
+For a combined rate, add the positive counts and divide by the total tests. Here that gives 39 out of 170. Averaging the two percentages would give both sites equal weight.
+A report with zero observations still counts as a report. A missing report leaves the count unknown. Check how many months reported before interpreting any trend in resistance.
+A field observation records a sighting. Two sightings can involve the same species. Check the observation IDs to distinguish repeated export rows from separate sightings.
+A link connects a specimen ID to a reference record. A blank field means the link is undocumented in this table. Check the original catalogue before concluding that no sequence exists.
+Garden A has 16 linked specimens out of 20. Garden B has 9 out of 10. Calculate the combined percentage, then describe one limitation of this fictional archive.
+
+Two school gardens in Liberia have shared a fictional specimen archive. Audit the records, compare the gardens and write a short conclusion that another student can check.
+A specimen tag identifies the plant sample. Ask which garden has a higher share of specimens linked to a reference record. Include specimens without a link in each garden’s total.
+Check each occurrence of A02. Count an identical repeat once. If the same ID has different links, flag the conflict for review before deciding which record to keep.
+For each garden, divide the linked specimen count by the total number of unique specimens. Then pool the counts across gardens. Explain why equal linked counts can yield different percentages.
+Suppose one previously unlinked specimen gains a valid link. Keep the garden totals fixed and update only the linked count. Compare your new result with the original finding.
+Write four to six sentences covering your question, the duplicate check, the garden percentages and a limitation. Save your brief, score at least 9 out of 12 and submit for staff review.
+`.trim().split('\n\n').map(group=>group.split('\n'));
+const comparisons=[[5,7],[1,4,5],[4],[4],[2,3,5],[1,4],[2,3,5],[2,3,5],[2,4],[4]];
 function teach(host,m){
  const header=host.querySelector('.notebook-header');
  const sections=host.querySelectorAll('article > section');
  mountLab(header,m);
  header.querySelectorAll(':scope > p,:scope > .notice').forEach(node=>node.remove());
- const hint=document.createElement('p');
- hint.textContent='Practice only · Use the slider or + and −. Python and videos are optional.';
- header.append(hint);
+ const intro=document.createElement('p');
+ intro.className='readlead';
+ intro.textContent=readings[m-1][0];
+ header.querySelector('h2').after(intro);
  const cards=visualSections[m-1];
  cards.forEach(([question,first,a,second,b,note],index)=>{
    const section=sections[index];
@@ -114,24 +198,33 @@ function teach(host,m){
    const lab=section.querySelector('.nb-browser-exercise');
    const archive=m===10&&index===0?section.querySelector('pre'):null;
    const challenge=title.textContent.includes('Independent exercise')||(m===1&&index===6)||(m===10&&index>=2);
-   const card=document.createElement('div');
-   card.className='investigate';
-   card.innerHTML='<div class="kicker">Explore · '+(index+1)+' / '+cards.length+'</div><h4>'+esc(question)+'</h4><div class="switches" role="group" aria-label="Compare views"><button type="button" aria-pressed="true">'+esc(first)+'</button><button type="button" aria-pressed="false">'+esc(second)+'</button></div><div class="diagram" aria-live="polite">'+teachingGraphic(a)+'</div><p>'+esc(note)+'</p>';
-   const insight=card.querySelector('p');
-   const reveal=document.createElement('details');
-   reveal.innerHTML='<summary>See the explanation</summary>';
-   insight.replaceWith(reveal); reveal.append(insight);
-   const switches=card.querySelectorAll('button');
-   switches.forEach((button,i)=>button.onclick=()=>{
-     switches.forEach((el,n)=>el.setAttribute('aria-pressed',String(i===n)));
-     card.querySelector('.diagram').innerHTML=teachingGraphic(i?b:a);
-     if(i)reveal.open=true;
-   });
    if(challenge)practice.querySelector('summary').textContent='Try the notebook challenge';
    // Preserve editor order for notebook dependencies and drafts.
    if(cells.length)practice.append(...cells);
    notes.append(...section.childNodes);
-   section.append(title,card);
+   const reading=document.createElement('p');
+   reading.className='shortread';
+   reading.textContent=readings[m-1][index+1];
+   section.append(title,reading);
+   if(m===1&&index===2){
+     section.insertAdjacentHTML('beforeend','<ol class="gcflow" aria-label="GC comparison pipeline"><li>Check for unknown bases</li><li>Count G and C</li><li>Calculate GC %</li><li>Compare the fragments</li></ol>');
+   }
+   if(comparisons[m-1].includes(index+1)){
+     const card=document.createElement('div');
+     card.className='investigate';
+     card.innerHTML='<div class="kicker">Explore · '+(index+1)+' / '+cards.length+'</div><h4>'+esc(question)+'</h4><div class="switches" role="group" aria-label="Compare views"><button type="button" aria-pressed="true">'+esc(first)+'</button><button type="button" aria-pressed="false">'+esc(second)+'</button></div><div class="diagram" aria-live="polite">'+teachingGraphic(a)+'</div><p>'+esc(note)+'</p>';
+     const insight=card.querySelector('p');
+     const reveal=document.createElement('details');
+     reveal.innerHTML='<summary>Check your interpretation</summary>';
+     insight.replaceWith(reveal); reveal.append(insight);
+     const switches=card.querySelectorAll('button');
+     switches.forEach((button,i)=>button.onclick=()=>{
+       switches.forEach((el,n)=>el.setAttribute('aria-pressed',String(i===n)));
+       card.querySelector('.diagram').innerHTML=teachingGraphic(i?b:a);
+       if(i)reveal.open=true;
+     });
+     section.append(card);
+   }
    if(archive)section.append(archive);
    if(lab)section.append(lab);
    if(cells.length)section.append(practice);

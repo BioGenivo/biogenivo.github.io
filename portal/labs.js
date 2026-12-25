@@ -79,7 +79,7 @@ function mountLab(header,m){
  const fig=document.createElement('figure');
  fig.className='concept lab';
  const step=m===6?10:1;
- fig.innerHTML=`<div class="labtop"><span class="kicker">Interactive lab · ${String(m).padStart(2,'0')}</span><button type="button" class="resetlab">Reset</button></div>
+ fig.innerHTML=`<div class="labtop"><span class="kicker">Lab &amp; video · ${String(m).padStart(2,'0')}</span><button type="button" class="resetlab">Reset</button></div>
  <h3>${esc(name)}</h3><div class="labgraph"></div>
  <div class="labcontrols"><label for="labslider">${esc(label)} <output for="labslider"></output></label>
  <div class="rail"><button type="button" aria-label="Decrease">−</button>
@@ -145,7 +145,7 @@ function notebookGuide(host,m){
  const guide=document.createElement('div');
  guide.className='lessonmap';
  guide.innerHTML='<b>In this notebook</b> · '+sections.length+' sections · Python 3<div><button type="button" data-step="1">Start reading</button><button type="button" data-step="'+firstStep+'" data-practice>Try Python</button><button type="button" data-step="'+sections.length+'">'+(m===10?'Research brief':'Knowledge check')+'</button></div>';
- lab.after(guide);
+ lab.before(guide);
  guide.querySelector('[data-practice]').onclick=()=>{
    cells[0].parentElement.open=true;
    requestAnimationFrame(()=>cells[0].scrollIntoView({block:'start'}));
