@@ -40,7 +40,7 @@ function mountNotebook(moduleIndex=0){
       }
       const fallback='Python could not load. Check your connection and retry, or continue with the example outputs.';
       try{
-        worker=new Worker('python-worker.js');
+        worker=createPythonWorker();
         timer=setTimeout(()=>finish('Run timed out. Check your connection and code, then try again.'),120000);
         worker.onerror=()=>finish(fallback);
         worker.onmessage=e=>finish(e.data || 'Cell completed.');
@@ -50,6 +50,8 @@ function mountNotebook(moduleIndex=0){
     };
   });
   const reflection=document.querySelector('#reflection');
+  if(!reflection)return;
+  reflection.insertAdjacentHTML('beforebegin','<p class="practice-label">Optional practice · These notes stay in this tab. Use the assessed response below to record progress.</p>');
   reflection.value=notebookDrafts.get('reflection')||'';
   reflection.oninput=()=>notebookDrafts.set('reflection',reflection.value);
 }

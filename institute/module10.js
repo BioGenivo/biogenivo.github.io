@@ -12,13 +12,6 @@ const finalItems=[
  ['One garden has 1 of 2 records linked and another has 8 of 10. What share of all records is linked?',['75%','65%','90%'],0,'Nine of twelve records have links.'],
  ['Which conclusion fits a fictional classroom archive?',['It estimates national biodiversity','It proves which garden is healthier','It describes the records in this exercise'],2,'The archive has no population sampling basis.']
 ];
-function projectStatus(){
- const p=state.project10||{};
- return state.certs.capstone?'Demo certificate recorded':p.reviewed?'Report self-reviewed':p.report?'Draft in progress':'Ready to start';
-}
-function finalForm(){
- return '<form id="projectQuiz" onsubmit="gradeProject(event)">'+finalItems.map(([q,options],i)=>'<fieldset class="question" style="min-width:0;border:0;border-bottom:1px solid var(--line);padding:16px 0"><legend><strong>'+(i+1)+'. '+esc(q)+'</strong></legend>'+options.map((o,j)=>'<label class="choice" style="min-height:44px"><input style="min-width:18px;width:18px;height:18px;flex:none" required type="radio" name="q'+i+'" value="'+j+'"><span>'+esc(o)+'</span></label>').join('')+'<p id="explain10-'+i+'"></p></fieldset>').join('')+'<button class="btn">Grade assessment</button><p role="status" id="grade10"></p></form>';
-}
 function moduleTen(){
  const cell=moduleTwoCell;
  const sections=[
@@ -66,56 +59,7 @@ print("Garden average", (60 + 75) / 2)`,'Specimen percentage 66.7\nGarden averag
 a = 100 * revised_a / 5
 b = 100 * 3 / 4
 print("A minus B in percentage points", a - b)`,'A minus B in percentage points -15.0')+`<details><summary>Interpret the change</summary><p>With four links, A reaches 80% and leads by five percentage points. One corrected record reverses the comparison. A useful recommendation is to check the missing links against source records before prioritising one garden.</p></details>`],
- ['Write and review your report',`<p>Write four to six sentences for the coordinator. Include the question, your method, the original results and a recommendation. Explain one limitation. All work stays in this browser. Use fictional details only.</p>
- <label for="reflection"><strong>Research brief</strong></label><textarea id="reflection" rows="10" maxlength="4000" placeholder="I compared…"></textarea>
- <button class="btn secondary" onclick="saveProject(false)">Save draft</button>
- <h4>Self-review checklist</h4>`+['I identified the fictional source and counted unique specimens.','I explained how I handled duplicates and unlinked specimens.','I gave both fractions, percentages and the direction of the difference.','I separated the hypothetical change from the original results and stated a limitation.'].map((t,i)=>'<label class="choice"><input style="min-width:18px;width:18px;height:18px;flex:none" type="checkbox" id="review10-'+i+'"><span>'+t+'</span></label>').join('')+`<button class="btn" onclick="saveProject(true)">Confirm self-review</button><p role="status" id="saved10"></p><p>The checklist records your own review. The site cannot assess the scientific quality of your writing. Save your draft before refreshing this page.</p>`],
- ['Final course assessment',`<p>Answer all 12 questions. A passing score is 9 out of 12 (75%). You can review the explanations and retry. The best score and your saved report stay in this browser.</p>`+finalForm()],
- ['Demo certificate',`<p>Confirm the report self-review, pass the assessment and create a local demo profile to unlock the project certificate. It records this project and assessment only. It does not verify prior notebook participation or confer an accredited qualification.</p><div id="finish10" class="notice" aria-live="polite"></div>`]
+ ['Plan your research brief',`<p>Write four to six sentences in the assessed response box below. Identify the source, explain how you counted unique specimens and give both fractions and percentages. Separate the hypothetical change from the original result. State one limitation and a recommendation.</p><p>Save your report, score at least 9 out of 12 and submit your work for staff review. The Institute issues a certificate after approval.</p>`]
  ];
  return '<div class="notebook-layout"><aside class="sidebar notebook-index"><small>Project contents</small>'+sections.map(([t],i)=>'<a href="#notebook/10" onclick="jumpNotebook(\'project'+i+'\');return false">'+(i+1)+'. '+t+'</a>').join('')+'</aside><article class="notebook-paper"><div class="notebook-header"><span class="course-label">Module 10 · Online notebook</span><h2>Final Practical Research Project</h2><p>60–90 minutes · Applied Bioinformatics and Genomics</p><p>Audit a fictional plant archive, write a research brief and complete your final assessment. Each Python cell runs independently. Example outputs are available without loading Python.</p></div>'+sections.map(([t,b],i)=>'<section class="notebook-cell" id="project'+i+'"><h3>'+(i+1)+'. '+t+'</h3>'+b+'</section>').join('')+'</article></div>';
-}
-function startProject(){
- const p=state.project10??={};
- const field=$('#reflection');
- if(!notebookDraftsForProject().has('reflection'))field.value=p.report||'';
- for(let i=0;i<4;i++)$('#review10-'+i).checked=!!p.reviewed && field.value===p.report;
- $('#saved10').textContent=projectStatus();
- finishProject();
-}
-function notebookDraftsForProject(){return moduleDrafts[9]}
-function saveProject(review){
- const p=state.project10??={};
- const value=$('#reflection').value;
- if(!value.trim()){ $('#saved10').textContent='Write a research brief first.';return }
- const checked=[0,1,2,3].every(i=>$('#review10-'+i).checked);
- p.report=value;
- p.reviewed=review&&checked;
- save();
- $('#saved10').textContent=p.reviewed?'Self-review recorded.':review?'Draft updated. Complete all four checks to confirm your review.':'Draft updated. Confirm your self-review when ready.';
- finishProject();
-}
-function gradeProject(event){
- event.preventDefault();
- const data=new FormData(event.currentTarget);
- let total=0;
- finalItems.forEach(([,opts,key,reason],i)=>{
- const correct=data.get('q'+i)===String(key);
- if(correct)total++;
- $('#explain10-'+i).textContent=(correct?'Correct. ':'Review. ')+reason;
- });
- const p=state.project10??={};
- p.best=Math.max(total,p.best||0);
- save();
- $('#grade10').textContent=total+'/12 · '+(total>=9?'Passed.':'Review the feedback and try again.');
- finishProject();
-}
-function finishProject(){
- const p=state.project10||{};
- if(p.reviewed && p.report?.trim() && p.best>=9 && state.profile && !state.certs.capstone){
- state.certs.capstone={code:'BG-DEMO-'+crypto.randomUUID().slice(0,8).toUpperCase(),name:state.profile.name,course:'Applied Bioinformatics and Genomics - Final Project',date:new Date().toISOString().slice(0,10),score:Math.round(p.best/12*1000)/10};
- save();
- }
- const cert=state.certs.capstone;
- $('#finish10').innerHTML='<p>Report '+(p.reviewed?'self-reviewed':'awaiting self-review')+' · Best score '+(p.best==null?'pending':p.best+'/12')+'</p>'+(cert?(state.revoked.includes(cert.code)?'Demo certificate revoked.':button('View demo certificate','certificates')):state.profile?'Complete the outstanding steps above.':button('Create demo profile','register/capstone','secondary'));
 }

@@ -1,0 +1,23 @@
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#203432;font:16px/1.55 system-ui,sans-serif}header,nav,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}header{background:white;justify-content:space-between;padding:12px max(5vw,16px);border-bottom:1px solid #d5e1dd}main,footer,#notice{width:min(92%,800px);margin:32px auto}footer,small{font-size:.86rem;color:#506560}h1,h2,h3{line-height:1.2;color:#183d3b;letter-spacing:-.025em}h1{font-size:clamp(1.8rem,5vw,2.6rem)}section,article,form,details{background:white;padding:clamp(16px,4vw,28px);border:1px solid #d5e1dd;border-radius:8px;margin:18px 0;overflow-wrap:anywhere}section>:first-child,article>:first-child{margin-top:0}label,summary{display:block;font-weight:600;margin:10px 0}summary{cursor:pointer}a{color:#183d3b}button,.action{display:inline-block;background:#183d3b;color:white;border:1px solid #183d3b;cursor:pointer;border-radius:5px;text-decoration:none;font:inherit;padding:10px 14px;min-height:46px;margin:4px 0}nav button,.alt{color:#183d3b;background:white}input,textarea,select{padding:10px;border:1px solid #8ba29c;border-radius:4px;width:100%;font:inherit;background:white;color:inherit;margin:6px 0}input[type=checkbox],input[type=radio]{width:19px;height:19px;vertical-align:middle;accent-color:#183d3b}fieldset{border:0;border-top:1px solid #d5e1dd;padding:14px 0;min-width:0}fieldset label{font-weight:400;min-height:42px}legend{font-weight:650}progress{width:100%;accent-color:#183d3b}#notice:not(:empty){position:sticky;bottom:10px;background:#183d3b;color:white;padding:14px;border-radius:5px}button:disabled{opacity:.55}.paper{text-align:center;border:5px double #183d3b}.paper strong{font:2rem Georgia,serif}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}@media print{header,footer,button,#notice,.noprint{display:none!important}body{background:white}main{width:100%}.paper{padding:45px}}
+
+.staff {background:linear-gradient(150deg,#e6f1ee,transparent 55%),#f6f8f7;min-height:100vh}
+.staff nav:empty:after,.staff .eyebrow {content:"STAFF";font-size:.74rem;letter-spacing:.15em;color:#31615c;font-weight:700}
+.staff main:has(.entry),.staff:has(.entry) footer,.staff:has(.entry) #notice {width:min(92%,465px)}
+.staff main:has(.entry){margin-top:clamp(24px,8vh,100px);background:white;border-radius:14px;padding:clamp(18px,5vw,38px);border:1px solid #d1dfda;box-shadow:0 14px 45px #183d3b0c}
+.staff main:has(.entry) h1{font-size:clamp(1.6rem,5vw,2rem);margin:0 0 14px}
+.entry {overflow-wrap:anywhere}
+.entry p {color:#49615e}
+.entry form {padding:0;border:0;margin:20px 0 12px}
+.entry button {width:100%}
+.entry input{font-weight:400;min-height:48px}
+.entry input[name=code]{letter-spacing:.2em}
+.entry>button {background:white;color:#183d3b}
+.staff :focus-visible{outline:3px solid #41897f;outline-offset:3px}
+.staff button:hover{box-shadow:0 0 0 2px #9bc2ba}
+.staff #notice:empty{display:none}
+.staff footer{padding-bottom:24px}
+
+.staff .reveal{display:flex;align-items:center;gap:8px;font-weight:400}
+.staff .reveal input{width:20px;min-height:20px}
+.staff .entry button{margin:5px 0}
+.staff input{font-size:16px;min-width:0}
