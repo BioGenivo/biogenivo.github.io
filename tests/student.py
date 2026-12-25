@@ -64,7 +64,7 @@ with sync_playwright() as pw:
   click('Start lesson →')
   p.locator('#nb-section-1').wait_for()
   click('Back to Institute')
-  click('Sign in with email')
+  click('Sign in with email and password')
   check('Student sign in')
   click('Courses')
   check('Course catalogue')

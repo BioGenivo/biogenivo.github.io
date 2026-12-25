@@ -18,6 +18,7 @@ const prompts=[
 const moduleTitles=['Introduction to Bioinformatics','Molecular Biology and Genomics','Python for Life Sciences','Biological Databases','DNA and Protein Analysis','Alignment and BLAST','Next-Generation Sequencing','Transcriptomics','Applications in Liberia','Final Project and Assessment'];
 
 function studentEntry(heading,content){
+ if(staffPage)return view(heading,'<div class="entry">'+content+'</div>');
  view(heading,'');
  $('main').innerHTML='<div class="intro"><div><span class="kicker">Liberia · Student portal</span><h2>'+title+'</h2><p>Full tuition scholarship · 4 weeks · Self-paced</p></div>'+(typeof laptop==='string'?laptop:'')+'</div><div class="access"><h1>'+heading+'</h1>'+content+'</div>';
 }
@@ -29,7 +30,7 @@ function view(heading,body){
  if(!jwt&&!staffPage&&heading!=='Verify a certificate')$('nav').innerHTML=btn('verify','Verify certificate');
  if(!staffPage&&jwt&&profile?.student)$('nav').innerHTML=btn('profile','My profile')+$('nav').innerHTML;
  if(!staffPage&&!jwt&&ready)$('nav').innerHTML=btn('landing','Home')+btn('catalogue','Courses')+$('nav').innerHTML;
- if(staffPage)$('nav').innerHTML=jwt?btn('home','Dashboard')+btn('logout','Sign out'):'';
+ if(staffPage)$('nav').innerHTML=jwt&&profile?.admin?btn('home','Dashboard')+btn('logout','Sign out'):'';
  $('main').innerHTML='<h1>'+esc(heading)+'</h1>'+body;
  $('notice').textContent='';
  window.scrollTo(0,0);
@@ -64,12 +65,13 @@ const passField=(label,name,existing=false)=>'<label>'+label+'<input required ty
 const showPass='<label class="reveal"><input type="checkbox" id="reveal"> Show password</label>';
 function studentLogin(){
  flow='signin';
- studentEntry('Student sign in','<div class="switcher">New to BioGenivo? '+btn('signup','Sign up')+'</div>'+form('passwordLogin',emailField()+passField('Password','password',true)+showPass,'Sign in')+btn('recover','Set or reset password'));
+ const intro=staffPage?'<p>Use your designated staff email and password. If you previously used a code, select Set or reset password once.</p>':'<div class="switcher">New to BioGenivo? '+btn('signup','Sign up')+'</div>';
+ studentEntry(staffPage?'Administrator sign in':'Student sign in',intro+form('passwordLogin',emailField()+passField('Password','password',true)+showPass,'Sign in')+btn('recover','Set or reset password'));
 }
 function startEmail(mode){
  flow=mode;
- const signup=mode==='signup';
- studentEntry(signup?'Create an account':'Set or reset password','<p>'+(signup?'Open to Liberians at home and abroad. Verify your email, create a password and complete a short application.':'Use the email you registered with. We’ll send a code to confirm it’s yours. Your coursework stays on the same account.')+'</p>'+form('otp',emailField(),'Send verification code')+btn('restart','Back to sign in'));
+ const signup=!staffPage&&mode==='signup';
+ studentEntry(signup?'Create an account':'Set or reset password','<p>'+(signup?'For Liberians at home and abroad. Verify your email once, create a password and complete a short application. Return with your email and password.':'Enter your registered email. We’ll send one code to verify your identity. After setup, sign in with your password.')+'</p>'+form('otp',emailField(),'Send verification code')+btn('restart','Back to sign in'));
 }
 function setPasswordPage(){
  studentEntry('Choose a password','<p>'+esc(email)+'</p><small>Use 12–128 characters. A unique passphrase works well.</small>'+form('passwordSave',passField('New password','password')+passField('Confirm password','repeat')+showPass,'Save password')+btn('logout','Cancel and sign out'));
@@ -90,7 +92,6 @@ function application(){
 }
 
 function login(){
- if(staffPage)return view('Administrator sign in','<div class="entry"><span class="eyebrow">Staff access</span><p>Use your registered email to receive a one-time code.</p>'+form('otp','<label>Email address<input name="email" type="email" required autocomplete="email" autocapitalize="none" spellcheck="false"></label>','Email my code')+'<small>Only designated administrators can open the dashboard. Reloading ends this session.</small></div>');
  if(ready)return studentLogin();
  view('Student sign in','<p>Registration is closed.</p>');
  if(!ready)$('nav').innerHTML='';
@@ -139,7 +140,7 @@ async function action(cmd,id,fd){
    $('nav').innerHTML=btn('landing','Back to Institute')+btn('home','Sign in');
    return drawLesson(1);
  }
- if(cmd==='signup'||cmd==='recover')return startEmail(cmd);
+ if((cmd==='signup'&&!staffPage)||cmd==='recover')return startEmail(cmd);
  if(cmd==='passwordLogin'){
    email=fd.get('email').trim();
    const session=await request('/auth/v1/token?grant_type=password',{email,password:fd.get('password')},false);
@@ -148,6 +149,7 @@ async function action(cmd,id,fd){
    try{return await home()}catch(e){reset();throw e}
  }
  if(cmd==='passwordSave'){
+   if(!jwt||!['signup','recover'].includes(flow)||(staffPage&&!profile?.admin))throw Error('Verify your email before setting a password.');
    if(fd.get('password')!==fd.get('repeat'))throw Error('The passwords do not match.');
    await request('/auth/v1/user',{password:fd.get('password')});
    const changed=flow;
@@ -172,16 +174,19 @@ async function action(cmd,id,fd){
  if(cmd==='otp'||cmd==='resend'){
  if(cmd==='otp')email=fd.get('email').trim();
  await request('/auth/v1/otp',{email,create_user:!staffPage&&flow==='signup'},false);
- if(staffPage)return view('Check your email','<div class="entry"><p>If registered, <strong>'+esc(email)+'</strong> will receive a code. Enter the newest code below.</p>'+form('code','<label>One-time code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required maxlength="10"></label>','Open dashboard')+btn('resend','Send another code')+btn('restart','Change email')+'</div>');
  return studentEntry('Check your email','<p>Enter the latest code sent to <strong>'+esc(email)+'</strong>. Check spam if it hasn’t arrived.</p>'+form('code','<label>One-time code<input required name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10"></label>','Continue')+btn('resend','Send another code')+btn('restart','Change email'));
  }
  if(cmd==='code'){
  const session=await request('/auth/v1/verify',{email,token:fd.get('code'),type:'email'},false);
  if(!session?.access_token)throw Error('Sign-in incomplete.');
  jwt=session.access_token;refreshToken=session.refresh_token;
- if(!staffPage){
+ if(flow==='recover'||!staffPage){
    try{profile=await rpc('me')}catch(e){reset();throw e}
-   if(profile.admin)return home();
+   if(staffPage&&!profile.admin){
+     await request('/auth/v1/logout?scope=local',{},true,false).catch(()=>{});
+     reset();throw Error('This account does not have administrator access.');
+   }
+   if(profile.admin&&flow!=='recover')return home();
    if(flow==='signup'&&profile.student){await home();$('notice').textContent='Your account already exists. Use Set or reset password after signing out.';return}
    return setPasswordPage();
  }
@@ -223,7 +228,7 @@ async function action(cmd,id,fd){
  if(cmd==='certificate'){
  const c=profile.credential;
  if(!c||c.revoked)return home();
- return view('Certificate','<section class="paper"><h2>BioGenivo Institute</h2><p>Certificate of completion</p><strong>'+esc(profile.student.full_name)+'</strong><p>completed</p><h2>'+title+'</h2><p>Issued '+esc(c.issued)+'</p><p>'+esc(c.code)+'</p><p>'+'Use Verify certificate in the student portal with the ID above.'+'</p><small>Institute course completion only. No academic credit or professional licence.</small></section>'+btn('print','Print or save PDF'));
+ return view('Certificate','<section class="paper"><h2>BioGenivo Institute</h2><p>Certificate of completion</p><strong>'+esc(profile.student.full_name)+'</strong><p>completed</p><h2>'+title+'</h2><p>Issued '+esc(c.issued)+'</p><p>'+esc(c.code)+'</p><p>'+'<a href="https://biogenivo.github.io/institute/#verify/'+esc(c.code)+'">Verify this certificate</a> · Use the ID above in the Institute registry.'+'</p><small>Institute course completion only. No academic credit or professional licence.</small></section>'+btn('print','Print or save PDF'));
  }
  if(cmd==='print')return window.print();
  if(cmd==='verify')return view('Verify a certificate',form('lookup','<label>Certificate ID<input required name="code" maxlength="36"></label>','Check registry')+'<p id="result" role="status"></p>');

@@ -301,3 +301,19 @@ body:has(.gate){background:white}
 .enrol details[open] summary::after{content:' −'}
 .enrol li{margin:0 0 12px}
 @media(max-width:650px){.enrol .pitch{grid-template-columns:1fr;gap:12px}.enrol .cover{width:min(100%,320px);justify-self:center}.enrol .actions button{flex:auto}.enrol .actions button:first-child{width:100%}}
+.gateleft{grid-template-rows:minmax(16px,1fr) auto minmax(min-content,1fr);grid-template-columns:minmax(0,1fr)}
+.gatefoot{grid-row:3;align-self:center}
+.gatefoot button,.gatebox div button{min-height:44px}
+.gatebox>strong{display:block;font-size:.92rem;text-wrap:balance;margin-bottom:9px}
+.gatebox p{margin-bottom:19px}
+.gatebox .programme{margin:18px 0 0;font-size:1.23rem;color:#183d3b;font-weight:650;line-height:1.25;text-wrap:balance}
+.gatebox .programme+p{margin-top:10px}
+.gatebox>div{margin-top:5px}
+@media(max-width:820px){
+.gateleft{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 16px 8px}
+.gatebox>strong{font-size:.84rem}
+.gatebox{padding-bottom:0}
+.gate{min-height:0}
+.gateart{min-height:58vw}
+.gatefoot .bg-social{margin-top:0}
+}

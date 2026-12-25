@@ -16,3 +16,8 @@
 .staff button:hover{box-shadow:0 0 0 2px #9bc2ba}
 .staff #notice:empty{display:none}
 .staff footer{padding-bottom:24px}
+
+.staff .reveal{display:flex;align-items:center;gap:8px;font-weight:400}
+.staff .reveal input{width:20px;min-height:20px}
+.staff .entry button{margin:5px 0}
+.staff input{font-size:16px;min-width:0}

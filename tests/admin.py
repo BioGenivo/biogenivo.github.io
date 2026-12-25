@@ -18,6 +18,10 @@ with sync_playwright() as pw:
     if data['token']=='000000':
      return route.fulfill(status=403,json={})
     result={'access_token':'test','refresh_token':'test'}
+   elif 'grant_type=password' in req.url:result={'access_token':'test','refresh_token':'test'}
+   elif '/user' in req.url:
+    assert req.method=='PUT'
+    result={}
    elif '/logout' in req.url:result={}
    elif data['op']=='me':result={'admin':admin}
    else:
@@ -27,6 +31,7 @@ with sync_playwright() as pw:
   p.route('https://*.supabase.co/**',mock)
   p.set_default_timeout(3000)
   p.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'portal/admin.html').resolve().as_uri())
+  p.get_by_role('button',name='Set or reset password').click()
   p.fill('[name=email]','staff@example.invalid')
   p.click('form button')
   p.fill('[name=code]','000000')
@@ -35,6 +40,15 @@ with sync_playwright() as pw:
   p.fill('[name=code]','123456')
   p.click('form button')
   if admin:
+   p.get_by_text('Choose a password').wait_for()
+   p.fill('[name=password]','staff testing password')
+   p.fill('[name=repeat]','staff testing password')
+   p.get_by_role('button',name='Save password').click()
+   p.get_by_text('No applications yet.').wait_for()
+   p.get_by_text('Sign out',exact=True).click()
+   p.fill('[name=email]','staff@example.invalid')
+   p.fill('[name=password]','staff testing password')
+   p.get_by_role('button',name='Sign in',exact=True).click()
    p.get_by_text('No applications yet.').wait_for()
    p.get_by_text('Sign out',exact=True).click()
   else:p.get_by_text('This account does not have administrator access.').wait_for()
